@@ -1,3 +1,5 @@
+import { useId } from "react";
+
 type DateSelectorProps = {
   dateRetrait: string;
   dateRetour: string;
@@ -10,20 +12,23 @@ function DateSelector({
   onDateRetraitChange,
   onDateRetourChange,
 }: DateSelectorProps) {
+  const id = useId();
+  const retraitId = `${id}-retrait`;
+  const retourId = `${id}-retour`;
   return (
     <div>
-      <label htmlFor="date-retrait">Date de retrait</label>
+      <label htmlFor={retraitId}>Date de retrait</label>
       <input
         type="date"
-        id="date-retrait"
+        id={retraitId}
         value={dateRetrait}
         onChange={(event) => onDateRetraitChange(event.target.value)}
       />
 
-      <label htmlFor="date-retour">Date de retour</label>
+      <label htmlFor={retourId}>Date de retour</label>
       <input
         type="date"
-        id="date-retour"
+        id={retourId}
         value={dateRetour}
         onChange={(event) => onDateRetourChange(event.target.value)}
       />
