@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/layout/PublicLayout'
 import { publicPaths } from './components/layout/publicNavigation'
+import HomePage from './features/accueil/HomePage'
 import './App.css'
 
 function TemporaryPage({ title }: { title: string }) {
@@ -26,7 +27,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<PublicLayout />}>
-          <Route index element={<TemporaryPage title="Baby GO" />} />
+          <Route index element={<HomePage />} />
           {temporaryPages.map(({ path, title }) => (
             <Route key={path} path={path} element={<TemporaryPage title={title} />} />
           ))}
