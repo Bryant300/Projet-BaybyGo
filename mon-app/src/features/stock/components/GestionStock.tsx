@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { getSupabaseClient } from "../../../lib/supabase";
 import "./GestionStock.css";
+import ActionsEtat from "./ActionsEtat";
+import type { Unite } from "./ActionsEtat";
 
 interface Article {
   id: string;
   name: string;
-  product_units: { id: string; inventory_code: string; status: string }[];
+  product_units: Unite[];
 }
 
 const onglets = ["Stock", "Historique", "Nettoyage & maintenance"];
@@ -30,7 +32,9 @@ async function lireArticles() {
     );
   const { data, error } = await supabase
     .from("products")
-    .select("id, name, product_units(id, inventory_code, status)")
+    .select(
+      "id, name, product_units(id, inventory_code, status, maintenance_records(id, status), reservation_items(reservation_id, status))",
+    )
     .order("name")
     .order("inventory_code", { referencedTable: "product_units" });
   if (error) throw new Error(messageErreur(error.code));
@@ -230,6 +234,11 @@ export default function GestionStock() {
                 <span className={`stock__badge stock__badge--${u.status}`}>
                   {libelles[u.status]}
                 </span>
+                <ActionsEtat
+                  key={u.status}
+                  unite={u}
+                  onChange={async () => setArticles(await lireArticles())}
+                />
               </li>
             ))}
           </ul>
