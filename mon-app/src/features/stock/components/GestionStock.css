@@ -1,0 +1,384 @@
+/* Valeurs reprises de la maquette Figma « Stocks & maintenance » (1280 px) */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito+Sans:wght@700&display=swap");
+
+.stock {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: min(100%, 1280px);
+  margin-inline: auto;
+  padding: 32px 80px 140px;
+  background: #fff;
+  color: #374151;
+  font:
+    400 14px/20px Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  text-align: left;
+}
+
+.stock *,
+.stock *::before,
+.stock *::after {
+  box-sizing: border-box;
+}
+
+.stock h1,
+.stock h2,
+.stock p,
+.stock ul {
+  margin: 0;
+  padding: 0;
+}
+
+.stock ul {
+  list-style: none;
+}
+
+.stock h1,
+.stock h2,
+.stock__compteurs strong {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.stock h1 {
+  color: #111827;
+  font-size: 36px;
+  line-height: 40px;
+  letter-spacing: -0.9px;
+}
+
+.stock h2 {
+  color: #111827;
+  font-size: 20px;
+}
+
+/* Titre */
+.stock__titre,
+.stock__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stock button {
+  padding: 6px 14px;
+  border: 1px solid #e6e1d6;
+  border-radius: 8px;
+  background: #fff;
+  color: #374151;
+  font:
+    500 12px/16px Inter,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.stock button:disabled {
+  cursor: default;
+}
+
+.stock .stock__controles {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  color: #1f2937;
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+/* Compteurs */
+.stock__compteurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding-block: 8px;
+}
+
+.stock__compteurs div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid #e6e1d6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.stock__compteurs span {
+  font-weight: 500;
+}
+
+.stock__compteurs strong {
+  padding-top: 4px;
+  color: #111827;
+  font-size: 30px;
+  line-height: 36px;
+}
+
+.stock__compteurs small {
+  font-size: 12px;
+}
+
+/* Onglets */
+.stock__onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  border-bottom: 1px solid #e6e1d6;
+}
+
+.stock .stock__onglets button {
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.stock .stock__onglets button[aria-current] {
+  border-bottom-color: #2f5d50;
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Tableau */
+.stock__tableau {
+  overflow-x: auto;
+  border: 1px solid #e6e1d6;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.stock table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.stock th:nth-child(1) {
+  width: 16.1%;
+}
+.stock th:nth-child(2) {
+  width: 32%;
+}
+.stock th:nth-child(3) {
+  width: 17.4%;
+}
+.stock th:nth-child(4) {
+  width: 19.3%;
+}
+.stock th:nth-child(5) {
+  width: 15.2%;
+}
+
+.stock th,
+.stock td {
+  padding: 0 24px;
+  text-align: left;
+}
+
+.stock th {
+  height: 45px;
+  border-bottom: 1px solid #e6e1d6;
+  background: #faf8f3;
+  color: #6b7280;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+}
+
+.stock td {
+  height: 63px;
+}
+
+.stock tbody tr + tr td {
+  border-top: 1px solid #e6e1d6;
+}
+
+.stock td:first-child {
+  font-weight: 500;
+}
+
+.stock td:nth-child(2) {
+  color: #111827;
+}
+
+.stock th:last-child,
+.stock td:last-child {
+  text-align: right;
+}
+
+/* Étiquettes d'état */
+.stock__badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9999px;
+  background: #f3f4f6;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.stock__badge--Disponible,
+.stock__badge--available {
+  border-color: rgb(167 243 208 / 60%);
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.stock__badge--Stock-faible,
+.stock__badge--cleaning,
+.stock__badge--maintenance {
+  border-color: rgb(253 230 138 / 70%);
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.stock__badge--Indisponible,
+.stock__badge--damaged {
+  border-color: rgb(254 205 211 / 70%);
+  background: #fff1f2;
+  color: #be123c;
+}
+
+/* Panneau « Gérer » (pas de maquette) */
+.stock__panneau {
+  padding: 20px;
+  border: 1px solid #e6e1d6;
+  border-radius: 12px;
+}
+
+.stock__panneau li,
+.stock__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.stock__panneau ul {
+  margin: 12px 0 16px;
+}
+
+.stock__panneau li {
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e6e1d6;
+}
+
+.stock__panneau input {
+  margin-right: 8px;
+  padding: 6px 10px;
+  border: 1px solid #e6e1d6;
+  border-radius: 8px;
+  font: inherit;
+}
+
+/* Écrans moyens et petits : compteurs sur 2 colonnes */
+@media (max-width: 1099px) {
+  .stock__compteurs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile et tablette : chaque ligne devient une carte, sans défilement horizontal */
+@media (max-width: 899px) {
+  .stock {
+    padding: 24px 16px 96px;
+  }
+
+  .stock h1 {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .stock__onglets {
+    column-gap: 20px;
+    row-gap: 8px;
+  }
+
+  .stock table,
+  .stock tbody,
+  .stock tr {
+    display: block;
+    min-width: 0;
+  }
+
+  .stock thead {
+    display: none;
+  }
+
+  .stock tr {
+    padding: 12px 16px;
+  }
+
+  .stock tbody tr + tr {
+    border-top: 1px solid #e6e1d6;
+  }
+
+  .stock tbody tr + tr td {
+    border-top: 0;
+  }
+
+  .stock td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    height: auto;
+    padding: 6px 0;
+    text-align: right;
+  }
+
+  .stock td::before {
+    color: #6b7280;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .stock td:nth-child(1)::before {
+    content: "Référence";
+  }
+  .stock td:nth-child(2)::before {
+    content: "Article";
+  }
+  .stock td:nth-child(3)::before {
+    content: "Disponibles";
+  }
+  .stock td:nth-child(4)::before {
+    content: "État";
+  }
+
+  .stock td:last-child {
+    justify-content: flex-end;
+  }
+
+  .stock__panneau input {
+    max-width: 100%;
+    margin-bottom: 8px;
+  }
+}
+
+.stock .stock__erreur {
+  color: #be123c;
+}
