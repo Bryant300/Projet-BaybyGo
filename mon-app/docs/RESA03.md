@@ -29,12 +29,25 @@ src/features/reservations/components/AvailabilityStatus.tsx
 - Simulation du chargement puis d’une erreur.
 - Compilation réussie.
 
+## Raccordement à la fiche produit
+
+- ProductAvailability.tsx s’affiche dans l’emplacement renderAvailability
+  de ProductDetailPage (branché dans App.tsx).
+- Les dates sont celles choisies dans le catalogue (retrait, retour),
+  transmises par l’état de navigation ou lues dans l’adresse de la fiche.
+- La validation reprend readRentalPeriod (rentalPeriod.ts) :
+  heure de Bruxelles, retrait futur, retour après le retrait.
+- La quantité vient de fetchProductAvailability (catalogueService.ts),
+  le même appel get_product_availability que le filtre du catalogue.
+  fetchAvailableProductIds s’appuie désormais sur cette fonction.
+- Un produit absent du résultat compte zéro exemplaire.
+- Un résultat n’est affiché que pour l’article et la période qui l’ont produit.
+
 ## Travail restant
 
-- Relier le composant aux dates et à l’article sélectionnés.
-- Récupérer la disponibilité réelle depuis Supabase.
-- Effacer l’ancien résultat lorsque les critères changent.
-- Intégrer les styles communs du projet.
+- Comparer catalogue et fiche sur le même produit et les mêmes dates.
+- Ajouter un sélecteur de dates sur la fiche (RESA02, à refaire avec readRentalPeriod).
+- Aligner RESA04 (validationDates.ts) sur readRentalPeriod :
+  le formulaire travaille en dates seules, le catalogue en date et heure.
 
-Les simulations utilisent des données fictives.
 Ce composant affiche un résultat : il ne réserve aucun exemplaire.
