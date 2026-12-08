@@ -2,6 +2,9 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import PublicLayout from './components/layout/PublicLayout'
 import { publicPaths } from './components/layout/publicNavigation'
 import HomePage from './features/accueil/HomePage'
+import CataloguePage from './features/catalogue/CataloguePage'
+import ProductDetailPage from './features/catalogue/ProductDetailPage'
+import CatalogueSearch from './features/catalogue/components/CatalogueSearch'
 import './App.css'
 
 function TemporaryPage({ title }: { title: string }) {
@@ -14,7 +17,6 @@ function TemporaryPage({ title }: { title: string }) {
 }
 
 const temporaryPages = [
-  { path: publicPaths.catalogue, title: 'Catégories' },
   { path: publicPaths.securite, title: 'Hygiène & Sécurité' },
   { path: publicPaths.compte, title: 'Mon compte' },
   { path: publicPaths.panier, title: 'Panier de réservation' },
@@ -26,8 +28,10 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<PublicLayout />}>
+        <Route element={<PublicLayout search={<CatalogueSearch header />} />}>
           <Route index element={<HomePage />} />
+          <Route path={publicPaths.catalogue} element={<CataloguePage />} />
+          <Route path={`${publicPaths.catalogue}/:slug`} element={<ProductDetailPage />} />
           {temporaryPages.map(({ path, title }) => (
             <Route key={path} path={path} element={<TemporaryPage title={title} />} />
           ))}
