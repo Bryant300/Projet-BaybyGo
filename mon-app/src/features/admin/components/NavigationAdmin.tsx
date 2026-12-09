@@ -3,7 +3,10 @@ import { NavLink } from "react-router-dom";
 import "./NavigationAdmin.css";
 
 // Une ligne par page admin qui existe : on en ajoute quand une page est créée
-const onglets = [{ nom: "Stock", chemin: "/stock" }];
+const onglets = [
+  { nom: "Stock", chemin: "/stock" },
+  { nom: "Produits & Catégories", chemin: "/produits" },
+];
 
 export default function NavigationAdmin() {
   return (

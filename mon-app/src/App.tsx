@@ -1,15 +1,16 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import PublicLayout from './components/layout/PublicLayout'
-import { publicPaths } from './components/layout/publicNavigation'
-import HomePage from './features/accueil/HomePage'
-import CataloguePage from './features/catalogue/CataloguePage'
-import ProductDetailPage from './features/catalogue/ProductDetailPage'
-import CatalogueSearch from './features/catalogue/components/CatalogueSearch'
-import AuthModal from './features/auth/AuthModal'
-import AuthProvider from './features/auth/AuthProvider'
-import ProductAvailability from './features/reservations/components/ProductAvailability'
-import './App.css'
-import GestionStock from './features/stock/components/GestionStock'
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import PublicLayout from "./components/layout/PublicLayout";
+import { publicPaths } from "./components/layout/publicNavigation";
+import HomePage from "./features/accueil/HomePage";
+import CataloguePage from "./features/catalogue/CataloguePage";
+import ProductDetailPage from "./features/catalogue/ProductDetailPage";
+import CatalogueSearch from "./features/catalogue/components/CatalogueSearch";
+import AuthModal from "./features/auth/AuthModal";
+import AuthProvider from "./features/auth/AuthProvider";
+import ProductAvailability from "./features/reservations/components/ProductAvailability";
+import "./App.css";
+import GestionStock from "./features/stock/components/GestionStock";
+import GestionProduits from "./features/produits/components/GestionProduits";
 
 function TemporaryPage({ title }: { title: string }) {
   return (
@@ -17,38 +18,61 @@ function TemporaryPage({ title }: { title: string }) {
       <h1>{title}</h1>
       <p>Cette page est en cours de préparation.</p>
     </div>
-  )
+  );
 }
 
 const temporaryPages = [
-  { path: publicPaths.securite, title: 'Hygiène & Sécurité' },
-  { path: publicPaths.compte, title: 'Mon compte' },
-  { path: publicPaths.panier, title: 'Panier de réservation' },
-  { path: publicPaths.faq, title: 'FAQ' },
-  { path: publicPaths.fonctionnement, title: 'Comment ça marche' },
-]
+  { path: publicPaths.securite, title: "Hygiène & Sécurité" },
+  { path: publicPaths.compte, title: "Mon compte" },
+  { path: publicPaths.panier, title: "Panier de réservation" },
+  { path: publicPaths.faq, title: "FAQ" },
+  { path: publicPaths.fonctionnement, title: "Comment ça marche" },
+];
 
 function App() {
   return (
+    // AUTH01 : AuthProvider garde la session ouverte sur toutes les pages.
     <AuthProvider>
-    <BrowserRouter>
+      <BrowserRouter>
       <Routes>
-        <Route element={<PublicLayout search={<CatalogueSearch header />} account={<AuthModal />} />}>
+        <Route
+          element={
+            <PublicLayout
+              search={<CatalogueSearch header />}
+              account={<AuthModal />}
+            />
+          }
+        >
           <Route index element={<HomePage />} />
           <Route path="stock" element={<GestionStock />} />
+          <Route path="produits" element={<GestionProduits />} />
           <Route path={publicPaths.catalogue} element={<CataloguePage />} />
           <Route
             path={`${publicPaths.catalogue}/:slug`}
-            element={<ProductDetailPage renderAvailability={(product) => <ProductAvailability productId={product.id} />} />}
+            element={
+              <ProductDetailPage
+                renderAvailability={(product) => (
+                  <ProductAvailability productId={product.id} />
+                )}
+              />
+            }
           />
-          {temporaryPages.map(({ path, title }) => (            <Route key={path} path={path} element={<TemporaryPage title={title} />} />
+          {temporaryPages.map(({ path, title }) => (
+            <Route
+              key={path}
+              path={path}
+              element={<TemporaryPage title={title} />}
+            />
           ))}
-          <Route path="*" element={<TemporaryPage title="Page introuvable" />} />
+          <Route
+            path="*"
+            element={<TemporaryPage title="Page introuvable" />}
+          />
         </Route>
       </Routes>
-    </BrowserRouter>
-       </AuthProvider>
-  )
+      </BrowserRouter>
+    </AuthProvider>
+  );
 }
 
-export default App
+export default App;
