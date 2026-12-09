@@ -1,0 +1,101 @@
+/* CAT01 : s'appuie sur le style de la page Stock (classes .stock) */
+
+/* Colonnes : le nom du produit a besoin de plus de place que dans Stock */
+.stock.produits th:nth-child(1) {
+  width: 30%;
+}
+.stock.produits th:nth-child(2) {
+  width: 20%;
+}
+.stock.produits th:nth-child(3) {
+  width: 14%;
+}
+.stock.produits th:nth-child(4) {
+  width: 14%;
+}
+.stock.produits th:nth-child(5) {
+  width: 22%;
+}
+
+.stock.produits td:nth-child(2) {
+  color: inherit;
+}
+
+/* Formulaire */
+.produits__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.produits__legende {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.produits__requis {
+  color: #be123c;
+  font-weight: 700;
+}
+
+.produits__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.produits__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.produits .produits__large {
+  grid-column: 1 / -1;
+}
+
+.stock .produits__form input,
+.stock .produits__form select,
+.stock .produits__form textarea {
+  width: 100%;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #e6e1d6;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+  font:
+    400 14px/20px Inter,
+    system-ui,
+    sans-serif;
+}
+
+.stock .produits__form textarea {
+  resize: vertical;
+}
+
+.produits__form .stock__actions {
+  justify-content: flex-start;
+}
+
+/* Les boutons Modifier / Désactiver restent côte à côte dans la cellule */
+.stock.produits td:last-child .stock__boutons {
+  justify-content: flex-end;
+}
+
+@media (max-width: 899px) {
+  .stock.produits td[data-label]::before {
+    content: attr(data-label);
+  }
+
+  .stock.produits tr.stock__detail > td {
+    padding: 0 0 8px;
+  }
+
+  .produits__grille {
+    grid-template-columns: 1fr;
+  }
+}
