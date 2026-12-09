@@ -6,6 +6,7 @@ import CataloguePage from './features/catalogue/CataloguePage'
 import ProductDetailPage from './features/catalogue/ProductDetailPage'
 import CatalogueSearch from './features/catalogue/components/CatalogueSearch'
 import AuthModal from './features/auth/AuthModal'
+import AuthProvider from './features/auth/AuthProvider'
 import ProductAvailability from './features/reservations/components/ProductAvailability'
 import './App.css'
 import GestionStock from './features/stock/components/GestionStock'
@@ -29,6 +30,7 @@ const temporaryPages = [
 
 function App() {
   return (
+    <AuthProvider>
     <BrowserRouter>
       <Routes>
         <Route element={<PublicLayout search={<CatalogueSearch header />} account={<AuthModal />} />}>
@@ -45,6 +47,7 @@ function App() {
         </Route>
       </Routes>
     </BrowserRouter>
+       </AuthProvider>
   )
 }
 
