@@ -13,6 +13,7 @@ import { publicPaths } from './publicNavigation'
 
 interface HeaderProps {
   search?: ReactNode
+  account?: ReactNode
 }
 
 function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -26,7 +27,7 @@ function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
-export default function Header({ search }: HeaderProps) {
+export default function Header({ search, account }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuId = useId()
   const menuButton = useRef<HTMLButtonElement>(null)
@@ -65,12 +66,14 @@ export default function Header({ search }: HeaderProps) {
             )}
           </div>
           <div className="public-header__actions">
+             {account ?? (
             <Link className="public-header__action" to={publicPaths.compte} aria-label="Mon compte" onClick={closeMenu}>
               <picture>
                 <source media="(max-width: 1099px)" srcSet={mobileAccountIcon} />
                 <img src={accountIcon} alt="" />
               </picture>
             </Link>
+            )}
             <Link className="public-header__action" to={publicPaths.panier} aria-label="Panier de réservation" onClick={closeMenu}>
               <picture>
                 <source media="(max-width: 1099px)" srcSet={mobileBasketIcon} />
