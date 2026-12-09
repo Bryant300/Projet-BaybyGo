@@ -1,0 +1,295 @@
+.auth-modal {
+  width: min(448px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--public-cream);
+  color: var(--public-green);
+  font-family: var(--public-font);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 25%);
+}
+
+.auth-modal::backdrop {
+  background: rgb(28 28 24 / 85%);
+}
+
+/* --- Barre du haut --- */
+.auth-modal__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--public-border);
+  background: var(--public-white);
+}
+
+.auth-modal__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef0ea;
+  color: var(--public-green);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-modal__body {
+  padding: 16px 24px 28px;
+}
+
+/* Texte réservé aux lecteurs d'écran */
+.auth-modal__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Onglets --- */
+.auth-modal__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eceee6;
+}
+
+.auth-modal__tab {
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5c6b62;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-modal__tab[aria-selected='true'] {
+  background: var(--public-green);
+  color: var(--public-white);
+}
+
+.auth-modal__panel {
+  padding-top: 24px;
+}
+
+/* --- Formulaires --- */
+.auth-form {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.auth-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.auth-field__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-field__label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-field__control {
+  position: relative;
+  color: #6f7b75; /* couleur des icônes SVG (currentColor) */
+}
+
+.auth-field__control input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--public-border);
+  border-radius: 10px;
+  background: var(--public-white);
+  color: var(--public-text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.auth-field__control input::placeholder {
+  color: #a3aca7;
+}
+
+.auth-field__control input:focus-visible {
+  border-color: var(--public-green);
+  outline: 2px solid var(--public-active);
+  outline-offset: 1px;
+}
+
+.auth-field__control input[aria-invalid='true'] {
+  border-color: #c0392b;
+}
+
+/* Place pour l'icône à gauche / le bouton œil à droite */
+.auth-field__control--icon input {
+  padding-left: 41px;
+}
+
+.auth-field__control--password input {
+  padding-right: 44px;
+}
+
+.auth-field__icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.auth-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.auth-field__error,
+.auth-form__error {
+  margin: 0;
+  color: #b0322a;
+  font-size: 13px;
+}
+
+.auth-form__error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecea;
+}
+
+.auth-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--public-green);
+  color: var(--public-white);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-form__submit:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.auth-form__success {
+  padding: 16px;
+  border-radius: 10px;
+  background: #e8f0e3;
+  line-height: 1.5;
+}
+
+.auth-form__success p {
+  margin: 0;
+}
+
+.auth-form__success p + p {
+  margin-top: 8px;
+}
+
+/* Lien-bouton « Mot de passe oublié ? » */
+.auth-form__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--public-green);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-form__link:hover,
+.auth-form__link:focus-visible {
+  text-decoration: underline;
+}
+
+/* Case de consentement RGPD */
+.auth-consent {
+  display: grid;
+  gap: 6px;
+}
+
+.auth-consent__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--public-text);
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.auth-consent__label input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--public-green);
+  cursor: pointer;
+}
+
+.auth-consent__label input[aria-invalid='true'] {
+  outline: 2px solid #c0392b;
+  outline-offset: 1px;
+}
+
+.auth-consent__label a {
+  color: var(--public-green);
+  font-weight: 700;
+}
+
+/* Le bouton du header hérite de .public-header__action ; on ajoute juste le curseur. */
+.auth-account-button {
+  cursor: pointer;
+}
+
+/* Mobile : Prénom / Nom l'un sous l'autre */
+@media (max-width: 420px) {
+  .auth-form__row {
+    grid-template-columns: 1fr;
+  }
+}
