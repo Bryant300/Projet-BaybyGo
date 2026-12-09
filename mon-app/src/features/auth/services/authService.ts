@@ -1,7 +1,8 @@
-import type { AuthError } from '@supabase/supabase-js'
+import type { AuthError, Session } from '@supabase/supabase-js'
 import { getSupabaseClient } from '../../../lib/supabase'
 // Types définis dans AuthModal.tsx (import de type uniquement : aucun code n'est importé).
 import type { LoginValues, SignupResult, SignupValues } from '../AuthModal'
+import type { AuthProfile } from '../useAuth'
 
 /** Récupère le client Supabase partagé, ou lève une erreur lisible si .env n'est pas rempli. */
 async function requireClient() {
@@ -30,16 +31,17 @@ function toFriendlyError(error: AuthError): Error {
   }
 }
 
-/** Connexion avec e-mail + mot de passe. */
-export async function signIn({ email, password }: LoginValues): Promise<void> {
+/** Connexion avec e-mail + mot de passe. Renvoie le profil (avec le rôle) pour choisir le bon espace. */
+export async function signIn({ email, password }: LoginValues): Promise<AuthProfile> {
   const client = await requireClient()
 
-  const { error } = await client.auth.signInWithPassword({
+  const { data, error } = await client.auth.signInWithPassword({
     email: email.trim(),
     password,
   })
 
   if (error) throw toFriendlyError(error)
+  return getProfile(data.user.id)
 }
 
 /**
@@ -75,4 +77,45 @@ export async function signUp({ firstName, lastName, email, password }: SignupVal
   if (profileError) console.warn('Profil non complété après inscription', profileError.message)
 
   return 'connecte'
+}
+
+
+export async function getProfile(userId: string): Promise<AuthProfile> {
+  const client = await requireClient()
+
+  const { data, error } = await client
+    .from('profiles')
+    .select('id, role, first_name')
+    .eq('id', userId)
+    .single()
+
+  if (error || !data) throw new Error('Profil introuvable.')
+
+  return {
+    id: data.id,
+    // Par sécurité, toute valeur inattendue est traitée comme une famille.
+    role: data.role === 'admin' ? 'admin' : 'customer',
+    firstName: data.first_name,
+  }
+}
+
+/** AUTH01 — Déconnexion : ferme la session Supabase (aussi supprimée du navigateur). */
+export async function signOut(): Promise<void> {
+  const client = await getSupabaseClient()
+  if (!client) return
+
+  const { error } = await client.auth.signOut()
+  if (error) throw toFriendlyError(error)
+}
+
+
+export async function watchSession(onChange: (session: Session | null) => void): Promise<() => void> {
+  const client = await getSupabaseClient()
+  if (!client) {
+    onChange(null)
+    return () => {}
+  }
+
+  const { data } = client.auth.onAuthStateChange((_event, session) => onChange(session))
+  return () => data.subscription.unsubscribe()
 }

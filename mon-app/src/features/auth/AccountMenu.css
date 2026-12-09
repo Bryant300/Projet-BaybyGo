@@ -1,0 +1,74 @@
+/* AUTH01 — Menu « Mon compte » affiché quand l'utilisateur est connecté.
+   Couleurs reprises du layout public (PublicLayout.css) et de la modale (AuthModal.css). */
+
+.auth-account-menu {
+  /* Le popover est affiché par le navigateur au-dessus de la page ;
+     top/right sont calculés en JS (AccountMenu.tsx) pour le placer sous le bouton. */
+  position: fixed;
+  inset: auto;
+  margin: 0;
+}
+
+.auth-account-menu:popover-open {
+  display: grid;
+  gap: 4px;
+  min-width: 220px;
+  padding: 12px;
+  color: var(--public-text);
+  border: 1px solid var(--public-border);
+  border-radius: 12px;
+  background: var(--public-white);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 12%);
+  font-family: var(--public-font);
+}
+
+.auth-account-menu__hello {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 0 8px;
+  color: var(--public-green);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.auth-account-menu__badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--public-green);
+  color: var(--public-white);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.auth-account-menu__item {
+  display: block;
+  width: 100%;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--public-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.auth-account-menu__item:hover,
+.auth-account-menu__item:focus-visible {
+  background: #eef0ea;
+}
+
+.auth-account-menu__logout {
+  color: #b0322a;
+  font-weight: 700;
+}
+
+.auth-account-menu__error {
+  margin: 4px 8px 0;
+  color: #b0322a;
+  font-size: 13px;
+}

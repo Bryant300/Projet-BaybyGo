@@ -5,6 +5,9 @@ import mobileAccountIcon from '../../assets/icons/compte-mobile.svg'
 import emailIcon from '../../assets/icons/email.svg'
 import { signIn, signUp } from './services/authService'
 import './AuthModal.css'
+import { useNavigate } from 'react-router-dom'
+import { spaceForRole, useAuth } from './useAuth'
+import AccountMenu from './AccountMenu'
 
 /* ------------------------------------------------------------------ */
 /* 1. Types et validation                                              */
@@ -102,6 +105,8 @@ const EyeIcon = ({ crossed }: { crossed: boolean }) => (
 export default function AuthModal() {
   const dialog = useRef<HTMLDialogElement>(null)
   const baseId = useId()
+  const navigate = useNavigate()
+  const { session } = useAuth() // AUTH01 : session partagée (AuthProvider)
 
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<AuthTab>('connexion') 
@@ -165,13 +170,17 @@ export default function AuthModal() {
     // 2. Appel au service ; le bouton est désactivé pendant l'attente (pas de double envoi).
     setSubmitting(true)
     try {
-      if (tab === 'connexion') {
-        await signIn({ email: values.email, password: values.password })
+        if (tab === 'connexion') {
+        const profile = await signIn({ email: values.email, password: values.password })
         setOpen(false)
+        navigate(spaceForRole(profile.role)) // admin → back-office, famille → Mon compte
       } else {
         const result = await signUp(values)
         if (result === 'confirmation') setConfirmationEmail(values.email.trim())
-        else setOpen(false)
+        else {
+          setOpen(false)
+          navigate(spaceForRole('customer')) // un nouveau compte est toujours une famille
+        }
       }
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Une erreur est survenue.')
@@ -229,7 +238,8 @@ export default function AuthModal() {
       </div>
     )
   }
-
+  //  une personne connectée voit le menu compte (espace + déconnexion) au lieu de la modale.
+  if (session) return <AccountMenu />
   const isLogin = tab === 'connexion'
 
   return (
