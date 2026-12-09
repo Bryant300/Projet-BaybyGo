@@ -7,6 +7,7 @@ import ActionsEtat from "./ActionsEtat";
 import type { Unite } from "./ActionsEtat";
 import ListeATraiter from "./ListeATraiter";
 import Historique from "./Historique";
+import NavigationAdmin from "../../admin/components/NavigationAdmin";
 
 interface Article {
   id: string;
@@ -177,6 +178,8 @@ export default function GestionStock() {
 
   return (
     <div className="stock">
+      <NavigationAdmin />
+
       <div className="stock__titre">
         <h1>Stocks &amp; maintenance</h1>
       </div>

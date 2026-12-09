@@ -560,3 +560,14 @@
     display: block;
   }
 }
+
+/* Espace entre la page admin et le footer (même couleur crème qu'au-dessus) */
+.stock {
+  margin-block-end: 80px;
+}
+
+@media (max-width: 899px) {
+  .stock {
+    margin-block-end: 48px;
+  }
+}
