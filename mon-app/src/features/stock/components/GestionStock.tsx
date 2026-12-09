@@ -1,10 +1,11 @@
 // STOCK01 : gérer les exemplaires physiques de chaque article
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { getSupabaseClient } from "../../../lib/supabase";
 import "./GestionStock.css";
 import ActionsEtat from "./ActionsEtat";
 import type { Unite } from "./ActionsEtat";
+import ListeATraiter from "./ListeATraiter";
 
 interface Article {
   id: string;
@@ -33,7 +34,7 @@ async function lireArticles() {
   const { data, error } = await supabase
     .from("products")
     .select(
-      "id, name, product_units(id, inventory_code, status, maintenance_records(id, status), reservation_items(reservation_id, status))",
+      "id, name, product_units(id, inventory_code, status, maintenance_records(id, status, issue_description), reservation_items(reservation_id, status, end_at))",
     )
     .order("name")
     .order("inventory_code", { referencedTable: "product_units" });
@@ -55,6 +56,7 @@ export default function GestionStock() {
   const [choisi, setChoisi] = useState("");
   const [reference, setReference] = useState("");
   const [envoi, setEnvoi] = useState(false);
+  const [onglet, setOnglet] = useState("Stock");
 
   useEffect(() => {
     lireArticles()
@@ -62,8 +64,6 @@ export default function GestionStock() {
       .catch((e: Error) => setErreur(e.message))
       .finally(() => setChargement(false));
   }, []);
-
-  const article = articles.find((a) => a.id === choisi);
 
   // Compteurs calculés à partir des exemplaires lus dans la base
   function compter(unites: Article["product_units"], ...statuts: string[]) {
@@ -103,6 +103,7 @@ export default function GestionStock() {
   // Écriture : nouvel exemplaire lié à l'article, puis relecture de la base
   async function ajouter(event: FormEvent) {
     event.preventDefault();
+    const article = articles.find((a) => a.id === choisi);
     const code = reference.trim().toUpperCase();
     if (!article) return;
     if (!code) return setErreur("La référence est obligatoire.");
@@ -126,6 +127,51 @@ export default function GestionStock() {
     } finally {
       setEnvoi(false);
     }
+  }
+
+  // Détail d'un article, affiché juste sous sa ligne
+  function panneau(a: Article) {
+    return (
+      <section className="stock__panneau">
+        <div className="stock__entete">
+          <h2>
+            {a.name} : {a.product_units.length} exemplaire(s)
+          </h2>
+          <button type="button" onClick={() => ouvrir("")}>
+            Fermer
+          </button>
+        </div>
+
+        <ul>
+          {a.product_units.map((u) => (
+            <li key={u.id}>
+              <strong>{u.inventory_code}</strong>
+              <span className={`stock__badge stock__badge--${u.status}`}>
+                {libelles[u.status]}
+              </span>
+              <ActionsEtat
+                key={u.status}
+                unite={u}
+                onChange={async () => setArticles(await lireArticles())}
+              />
+            </li>
+          ))}
+        </ul>
+
+        <form onSubmit={ajouter}>
+          <label>
+            Nouvel exemplaire{" "}
+            <input
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
+          </label>
+          <button type="submit" disabled={envoi}>
+            {envoi ? "Ajout…" : "Ajouter"}
+          </button>
+        </form>
+      </section>
+    );
   }
 
   return (
@@ -159,103 +205,79 @@ export default function GestionStock() {
           <button
             key={nom}
             type="button"
-            aria-current={nom === "Stock" || undefined}
-            disabled={nom !== "Stock"}
+            aria-current={nom === onglet || undefined}
+            disabled={nom === "Historique"}
+            onClick={() => setOnglet(nom)}
           >
             {nom}
           </button>
         ))}
       </div>
 
-      <div className="stock__tableau">
-        <table>
-          <thead>
-            <tr>
-              <th>Référence</th>
-              <th>Article</th>
-              <th>Disponibles</th>
-              <th>État</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {articles.map((a, index) => {
-              const disponibles = compter(a.product_units, "available");
-              const etat =
-                disponibles === 0
-                  ? "Indisponible"
-                  : disponibles === 1
-                    ? "Stock faible"
-                    : "Disponible";
-              return (
-                <tr key={a.id}>
-                  {/* La base n'a pas de référence article : numéro d'ordre pour l'affichage */}
-                  <td>ART-{String(index + 1).padStart(3, "0")}</td>
-                  <td>{a.name}</td>
-                  <td>{disponibles}</td>
-                  <td>
-                    <span
-                      className={`stock__badge stock__badge--${etat.replace(" ", "-")}`}
-                    >
-                      {etat}
-                    </span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      onClick={() => ouvrir(a.id)}
-                      aria-label={`Gérer ${a.name}`}
-                    >
-                      Gérer
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      {onglet === "Nettoyage & maintenance" && (
+        <ListeATraiter
+          articles={articles}
+          onChange={async () => setArticles(await lireArticles())}
+        />
+      )}
 
-      {article && (
-        <section className="stock__panneau">
-          <div className="stock__entete">
-            <h2>
-              {article.name} : {article.product_units.length} exemplaire(s)
-            </h2>
-            <button type="button" onClick={() => ouvrir("")}>
-              Fermer
-            </button>
-          </div>
-
-          <ul>
-            {article.product_units.map((u) => (
-              <li key={u.id}>
-                <strong>{u.inventory_code}</strong>
-                <span className={`stock__badge stock__badge--${u.status}`}>
-                  {libelles[u.status]}
-                </span>
-                <ActionsEtat
-                  key={u.status}
-                  unite={u}
-                  onChange={async () => setArticles(await lireArticles())}
-                />
-              </li>
-            ))}
-          </ul>
-
-          <form onSubmit={ajouter}>
-            <label>
-              Nouvel exemplaire{" "}
-              <input
-                value={reference}
-                onChange={(e) => setReference(e.target.value)}
-              />
-            </label>
-            <button type="submit" disabled={envoi}>
-              {envoi ? "Ajout…" : "Ajouter"}
-            </button>
-          </form>
-        </section>
+      {onglet === "Stock" && (
+        <div className="stock__tableau">
+          <table>
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Article</th>
+                <th>Disponibles</th>
+                <th>État</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {articles.map((a, index) => {
+                const disponibles = compter(a.product_units, "available");
+                const etat =
+                  disponibles === 0
+                    ? "Indisponible"
+                    : disponibles === 1
+                      ? "Stock faible"
+                      : "Disponible";
+                return (
+                  <Fragment key={a.id}>
+                    <tr>
+                      {/* La base n'a pas de référence article : numéro d'ordre pour l'affichage */}
+                      <td>ART-{String(index + 1).padStart(3, "0")}</td>
+                      <td>{a.name}</td>
+                      <td>{disponibles}</td>
+                      <td>
+                        <span
+                          className={`stock__badge stock__badge--${etat.replace(" ", "-")}`}
+                        >
+                          {etat}
+                        </span>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => ouvrir(choisi === a.id ? "" : a.id)}
+                          aria-expanded={choisi === a.id}
+                          aria-label={`Gérer ${a.name}`}
+                        >
+                          Gérer
+                        </button>
+                      </td>
+                    </tr>
+                    {choisi === a.id && (
+                      <tr className="stock__detail">
+                        <td colSpan={5}>{panneau(a)}</td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

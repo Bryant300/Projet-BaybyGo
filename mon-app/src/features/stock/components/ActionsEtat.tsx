@@ -1,13 +1,22 @@
 // STOCK02 : faire avancer l'état d'un exemplaire
 import { useState } from "react";
+import type { FormEvent } from "react";
 import { getSupabaseClient } from "../../../lib/supabase";
 
 export interface Unite {
   id: string;
   inventory_code: string;
   status: string;
-  maintenance_records: { id: string; status: string }[];
-  reservation_items: { reservation_id: string; status: string }[];
+  maintenance_records: {
+    id: string;
+    status: string;
+    issue_description: string;
+  }[];
+  reservation_items: {
+    reservation_id: string;
+    status: string;
+    end_at: string;
+  }[];
 }
 
 interface Props {
@@ -17,6 +26,8 @@ interface Props {
 
 export default function ActionsEtat({ unite, onChange }: Props) {
   const [note, setNote] = useState("");
+  // La description ne se déplie qu'après un clic sur « Abîmé » ou « Réparé »
+  const [saisie, setSaisie] = useState<"" | "abime" | "repare">("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
 
@@ -41,10 +52,13 @@ export default function ActionsEtat({ unite, onChange }: Props) {
       for (const [fonction, parametres] of appels) {
         const { error } = await supabase.rpc(fonction, parametres);
         if (error?.code === "42501")
-          throw new Error("Accès refusé : un compte administrateur est nécessaire.");
+          throw new Error(
+            "Accès refusé : un compte administrateur est nécessaire.",
+          );
         // P0001 = refus expliqué par la base (message en français)
         if (error?.code === "P0001") throw new Error(error.message);
-        if (error) throw new Error("La base de données n’a pas répondu correctement.");
+        if (error)
+          throw new Error("La base de données n’a pas répondu correctement.");
       }
       setNote("");
       await onChange();
@@ -57,132 +71,135 @@ export default function ActionsEtat({ unite, onChange }: Props) {
     }
   }
 
-  // Une description est obligatoire pour signaler ou clôturer un problème
-  function avecNote(fonction: string, parametres: object, champ: string) {
-    if (!note.trim()) return setErreur("La description est obligatoire.");
-    executer([fonction, { ...parametres, [champ]: note.trim() }]);
+  function ouvrir(type: "" | "abime" | "repare") {
+    setSaisie(type);
+    setErreur("");
   }
 
-  const champNote = (
-    <input
-      value={note}
-      onChange={(e) => setNote(e.target.value)}
-      placeholder="Description"
-      aria-label={`Description pour ${unite.inventory_code}`}
-    />
-  );
+  function valider(event: FormEvent) {
+    event.preventDefault();
+    const texte = note.trim();
+
+    if (saisie === "repare" && reparation) {
+      // La base impose : commencer, terminer, puis valider la propreté
+      const appels: [string, object][] = [
+        [
+          "complete_maintenance",
+          {
+            p_maintenance_id: reparation.id,
+            // Texte facultatif pour l'admin, obligatoire pour la base
+            p_resolution_notes: texte || "Réparé",
+            p_safety_check_passed: true,
+          },
+        ],
+        ["confirm_cleaning", { p_product_unit_id: unite.id, p_is_safe: true }],
+      ];
+      if (reparation.status === "open")
+        appels.unshift([
+          "start_maintenance",
+          { p_maintenance_id: reparation.id },
+        ]);
+      return executer(...appels);
+    }
+
+    if (!texte) return setErreur("Décrivez le problème.");
+
+    // STOCK01 : prévenir avant de retirer un exemplaire déjà réservé
+    const reservations = unite.reservation_items.filter(
+      (r) =>
+        (r.status === "pending" || r.status === "confirmed") &&
+        new Date(r.end_at) > new Date(),
+    ).length;
+    if (
+      reservations > 0 &&
+      !window.confirm(
+        `Attention : ${unite.inventory_code} a ${reservations} réservation(s) à venir. Le retirer quand même du stock ?`,
+      )
+    )
+      return;
+
+    executer(
+      unite.status === "cleaning"
+        ? [
+            "confirm_cleaning",
+            {
+              p_product_unit_id: unite.id,
+              p_is_safe: false,
+              p_condition_notes: texte,
+            },
+          ]
+        : [
+            "open_maintenance",
+            {
+              p_product_unit_id: unite.id,
+              p_intervention_type: "corrective",
+              p_issue_description: texte,
+            },
+          ],
+    );
+  }
+
+  function bouton(texte: string, action: () => void) {
+    return (
+      <button type="button" disabled={envoi} onClick={action}>
+        {texte}
+      </button>
+    );
+  }
 
   return (
-    <div className="stock__actions">
-      {unite.status === "rented" && location && (
-        <button
-          type="button"
-          disabled={envoi}
-          onClick={() =>
-            executer([
-              "confirm_return",
-              { p_reservation_id: location.reservation_id },
-            ])
-          }
-        >
-          Enregistrer le retour de la réservation
-        </button>
-      )}
-
-      {unite.status === "cleaning" && (
+    <div
+      className={
+        saisie ? "stock__actions stock__actions--ouvert" : "stock__actions"
+      }
+    >
+      {saisie ? (
+        <form className="stock__saisie" onSubmit={valider}>
+          <input
+            autoFocus
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={
+              saisie === "abime"
+                ? "Quel est le problème ?"
+                : "Réparation effectuée (facultatif)"
+            }
+            aria-label={`Description pour ${unite.inventory_code}`}
+          />
+          <button type="submit" disabled={envoi}>
+            Valider
+          </button>
+          {bouton("Annuler", () => ouvrir(""))}
+        </form>
+      ) : (
         <>
-          {champNote}
-          <button
-            type="button"
-            disabled={envoi}
-            onClick={() =>
+          {unite.status === "rented" &&
+            location &&
+            bouton("Retour reçu", () =>
+              executer([
+                "confirm_return",
+                { p_reservation_id: location.reservation_id },
+              ]),
+            )}
+
+          {unite.status === "cleaning" &&
+            bouton("Nettoyé", () =>
               executer([
                 "confirm_cleaning",
-                {
-                  p_product_unit_id: unite.id,
-                  p_is_safe: true,
-                  p_condition_notes: note.trim() || null,
-                },
-              ])
-            }
-          >
-            Nettoyé : disponible
-          </button>
-          <button
-            type="button"
-            disabled={envoi}
-            onClick={() =>
-              avecNote(
-                "confirm_cleaning",
-                { p_product_unit_id: unite.id, p_is_safe: false },
-                "p_condition_notes",
-              )
-            }
-          >
-            Envoyer en réparation
-          </button>
-        </>
-      )}
+                { p_product_unit_id: unite.id, p_is_safe: true },
+              ]),
+            )}
 
-      {unite.status === "maintenance" && reparation?.status === "open" && (
-        <button
-          type="button"
-          disabled={envoi}
-          onClick={() =>
-            executer(["start_maintenance", { p_maintenance_id: reparation.id }])
-          }
-        >
-          Commencer la réparation
-        </button>
-      )}
+          {(unite.status === "available" || unite.status === "cleaning") &&
+            bouton("Abîmé", () => ouvrir("abime"))}
 
-      {unite.status === "maintenance" && reparation?.status === "in_progress" && (
-        <>
-          {champNote}
-          <button
-            type="button"
-            disabled={envoi}
-            onClick={() => {
-              if (!note.trim())
-                return setErreur("La description est obligatoire.");
-              // La base repasse par « À nettoyer » : on valide les deux étapes
-              executer(
-                [
-                  "complete_maintenance",
-                  {
-                    p_maintenance_id: reparation.id,
-                    p_resolution_notes: note.trim(),
-                    p_safety_check_passed: true,
-                  },
-                ],
-                [
-                  "confirm_cleaning",
-                  { p_product_unit_id: unite.id, p_is_safe: true },
-                ],
-              );
-            }}
-          >
-            Réparé et vérifié : disponible
-          </button>
-        </>
-      )}
+          {horsService &&
+            reparation &&
+            bouton("Réparé", () => ouvrir("repare"))}
 
-      {horsService && !reparation && (
-        <>
-          {champNote}
-          <button
-            type="button"
-            disabled={envoi}
-            onClick={() =>
-              avecNote(
-                "open_maintenance",
-                { p_product_unit_id: unite.id, p_intervention_type: "corrective" },
-                "p_issue_description",
-              )
-            }
-          >
-            Ouvrir une réparation
-          </button>
+          {horsService &&
+            !reparation &&
+            bouton("À réparer", () => ouvrir("abime"))}
         </>
       )}
 

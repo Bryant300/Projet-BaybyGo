@@ -382,3 +382,71 @@
 .stock .stock__erreur {
   color: #be123c;
 }
+
+/* La description se déplie sous la ligne cliquée */
+.stock__actions--ouvert {
+  flex-basis: 100%;
+}
+
+.stock__saisie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.stock .stock__saisie input {
+  flex: 1;
+  min-width: 180px;
+  max-width: 420px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #e6e1d6;
+  border-radius: 8px;
+  font: inherit;
+}
+
+/* Détail d'un article, sous sa ligne dans le tableau */
+.stock tr.stock__detail > td {
+  display: table-cell;
+  height: auto;
+  padding: 0 24px 16px;
+  background: #faf8f3;
+  color: #374151;
+  font-weight: 400;
+  text-align: left;
+}
+
+.stock__detail .stock__panneau {
+  margin-top: 16px;
+  background: #fff;
+}
+
+@media (max-width: 899px) {
+  .stock tr.stock__detail {
+    padding: 0;
+  }
+
+  .stock tr.stock__detail > td {
+    display: block;
+    padding: 0 8px 8px;
+  }
+
+  .stock tr.stock__detail > td::before {
+    content: none;
+  }
+
+  .stock__detail .stock__panneau {
+    padding: 12px;
+  }
+}
+
+/* Problème signalé, déplié sous la ligne (onglet maintenance) */
+.stock .stock__probleme {
+  order: 1;
+  flex-basis: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #faf8f3;
+  overflow-wrap: anywhere;
+}
