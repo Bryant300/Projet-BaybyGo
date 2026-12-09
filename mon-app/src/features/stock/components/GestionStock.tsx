@@ -92,7 +92,7 @@ export default function GestionStock() {
     {
       titre: "Défectueux",
       texte: "Retirés du stock",
-      valeur: compter(toutes, "maintenance", "damaged"),
+      valeur: compter(toutes, "maintenance", "damaged", "retired"),
     },
   ];
 
