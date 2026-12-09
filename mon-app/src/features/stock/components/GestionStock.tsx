@@ -6,6 +6,7 @@ import "./GestionStock.css";
 import ActionsEtat from "./ActionsEtat";
 import type { Unite } from "./ActionsEtat";
 import ListeATraiter from "./ListeATraiter";
+import Historique from "./Historique";
 
 interface Article {
   id: string;
@@ -178,9 +179,6 @@ export default function GestionStock() {
     <div className="stock">
       <div className="stock__titre">
         <h1>Stocks &amp; maintenance</h1>
-        <button type="button" className="stock__controles" disabled>
-          Contrôles <span aria-hidden="true">→</span>
-        </button>
       </div>
 
       {chargement && <p>Chargement…</p>}
@@ -206,13 +204,14 @@ export default function GestionStock() {
             key={nom}
             type="button"
             aria-current={nom === onglet || undefined}
-            disabled={nom === "Historique"}
             onClick={() => setOnglet(nom)}
           >
             {nom}
           </button>
         ))}
       </div>
+
+      {onglet === "Historique" && <Historique />}
 
       {onglet === "Nettoyage & maintenance" && (
         <ListeATraiter

@@ -441,12 +441,122 @@
   }
 }
 
-/* Problème signalé, déplié sous la ligne (onglet maintenance) */
-.stock .stock__probleme {
-  order: 1;
-  flex-basis: 100%;
-  padding: 10px 14px;
+/* Historique : recherche, détail et libellés mobiles */
+.stock .stock__recherche {
+  align-self: flex-start;
+  width: min(100%, 320px);
+  padding: 8px 12px;
+  border: 1px solid #e6e1d6;
   border-radius: 8px;
-  background: #faf8f3;
+  font: inherit;
+}
+
+.stock__historique .stock__detail p {
+  padding-top: 12px;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 899px) {
+  .stock .stock__historique tr:not(.stock__detail) > td:nth-child(1)::before {
+    content: "Date";
+  }
+  .stock .stock__historique tr:not(.stock__detail) > td:nth-child(2)::before {
+    content: "Référence";
+  }
+  .stock .stock__historique tr:not(.stock__detail) > td:nth-child(3)::before {
+    content: "Article";
+  }
+  .stock .stock__historique tr:not(.stock__detail) > td:nth-child(4)::before {
+    content: "Type";
+  }
+}
+
+/* Onglet maintenance : même tableau que Stock et Historique, 4 colonnes */
+.stock__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.stock__traiter .stock__probleme {
+  padding-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 900px) {
+  .stock .stock__traiter tr {
+    display: grid;
+    grid-template-columns: 16% 28% 18% 1fr;
+    align-items: center;
+  }
+
+  .stock .stock__traiter thead tr {
+    border-bottom: 1px solid #e6e1d6;
+    background: #faf8f3;
+  }
+
+  .stock .stock__traiter th {
+    display: flex;
+    align-items: center;
+    width: auto;
+    border-bottom: 0;
+  }
+
+  .stock .stock__traiter th:last-child {
+    justify-content: flex-end;
+  }
+
+  .stock .stock__traiter td {
+    display: flex;
+    align-items: center;
+  }
+
+  .stock .stock__traiter td:last-child {
+    justify-content: flex-end;
+  }
+
+  .stock .stock__traiter tbody tr + tr {
+    border-top: 1px solid #e6e1d6;
+  }
+
+  .stock .stock__traiter tbody tr + tr td {
+    border-top: 0;
+  }
+
+  .stock .stock__traiter tr.stock__detail > td {
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  /* La saisie d'une description passe sur toute la largeur, sous la ligne */
+  .stock .stock__traiter td:has(.stock__actions--ouvert),
+  .stock__traiter .stock__boutons:has(.stock__actions--ouvert) {
+    display: contents;
+  }
+
+  .stock__traiter .stock__boutons:has(.stock__actions--ouvert) > button {
+    grid-column: 4;
+    justify-self: end;
+    margin-right: 24px;
+  }
+
+  .stock__traiter .stock__actions--ouvert {
+    grid-column: 1 / -1;
+    padding: 0 24px 14px;
+  }
+}
+
+@media (max-width: 899px) {
+  .stock .stock__traiter tr:not(.stock__detail) > td:nth-child(3)::before {
+    content: "État";
+  }
+
+  .stock .stock__traiter tr:not(.stock__detail) > td:nth-child(4)::before {
+    content: none;
+  }
+
+  .stock .stock__traiter tr:not(.stock__detail) > td:nth-child(4) {
+    display: block;
+  }
 }
