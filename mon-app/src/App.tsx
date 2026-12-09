@@ -6,6 +6,7 @@ import CataloguePage from './features/catalogue/CataloguePage'
 import ProductDetailPage from './features/catalogue/ProductDetailPage'
 import CatalogueSearch from './features/catalogue/components/CatalogueSearch'
 import './App.css'
+import GestionStock from './features/stock/components/GestionStock'
 
 function TemporaryPage({ title }: { title: string }) {
   return (
@@ -30,6 +31,7 @@ function App() {
       <Routes>
         <Route element={<PublicLayout search={<CatalogueSearch header />} />}>
           <Route index element={<HomePage />} />
+          <Route path="stock" element={<GestionStock />} />
           <Route path={publicPaths.catalogue} element={<CataloguePage />} />
           <Route path={`${publicPaths.catalogue}/:slug`} element={<ProductDetailPage />} />
           {temporaryPages.map(({ path, title }) => (

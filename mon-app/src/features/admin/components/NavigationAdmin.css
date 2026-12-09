@@ -1,0 +1,55 @@
+.nav-admin {
+  align-self: center;
+  max-width: 100%;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+}
+
+.nav-admin ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #dde4e0;
+  border-radius: 28px;
+  background: #f6f3ec;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
+  list-style: none;
+}
+
+.nav-admin a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  color: #404945;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-admin a:hover {
+  background: #fff;
+}
+
+.nav-admin a.active {
+  background: #154539;
+  color: #fff;
+}
+
+.nav-admin a:focus-visible {
+  outline: 2px solid #154539;
+  outline-offset: 2px;
+}
+
+/* Mobile et tablette : onglets plus petits, qui passent à la ligne */
+@media (max-width: 899px) {
+  .nav-admin a {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
