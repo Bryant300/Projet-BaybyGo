@@ -6,6 +6,7 @@ import CataloguePage from "./features/catalogue/CataloguePage";
 import ProductDetailPage from "./features/catalogue/ProductDetailPage";
 import CatalogueSearch from "./features/catalogue/components/CatalogueSearch";
 import AuthModal from "./features/auth/AuthModal";
+import AuthProvider from "./features/auth/AuthProvider";
 import ProductAvailability from "./features/reservations/components/ProductAvailability";
 import "./App.css";
 import GestionStock from "./features/stock/components/GestionStock";
@@ -30,7 +31,9 @@ const temporaryPages = [
 
 function App() {
   return (
-    <BrowserRouter>
+    // AUTH01 : AuthProvider garde la session ouverte sur toutes les pages.
+    <AuthProvider>
+      <BrowserRouter>
       <Routes>
         <Route
           element={
@@ -67,7 +70,8 @@ function App() {
           />
         </Route>
       </Routes>
-    </BrowserRouter>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
