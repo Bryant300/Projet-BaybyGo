@@ -28,6 +28,7 @@ export interface SignupValues {
   lastName: string
   email: string
   password: string
+  confirmPassword: string
 }
 
 /**
@@ -43,14 +44,14 @@ type FieldErrors = Partial<Record<keyof SignupValues | 'consent', string>>
 /** Longueur minimale du mot de passe (« Minimum 8 caractères » sur la maquette). */
 const PASSWORD_MIN_LENGTH = 8
 
-const emptyValues: SignupValues = { firstName: '', lastName: '', email: '', password: '' }
-
+const emptyValues: SignupValues = { firstName: '', lastName: '', email: '', password: '', confirmPassword: ''  }
 
 
 /**
  * Vérifie le formulaire avant l'envoi (confort de l'utilisateur ; Supabase revalide côté serveur).
  * - connexion : e-mail + mot de passe ;
- * - inscription : prénom, nom, e-mail, mot de passe (8 car. min.) + consentement RGPD.
+ * - inscription : prénom, nom, e-mail, mot de passe (8 car. min., 3 types sur 4 — CNIL),
+ *   confirmation du mot de passe + consentement RGPD.
  */
 function validate(values: SignupValues, tab: AuthTab, consent: boolean): FieldErrors {
   const errors: FieldErrors = {}
@@ -67,9 +68,26 @@ function validate(values: SignupValues, tab: AuthTab, consent: boolean): FieldEr
   if (tab === 'connexion' && !values.password) {
     errors.password = 'Veuillez saisir votre mot de passe.'
   }
-  if (tab === 'inscription' && values.password.length < PASSWORD_MIN_LENGTH) {
-    errors.password = `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`
+  if (tab === 'inscription') {
+    if (values.password.length < PASSWORD_MIN_LENGTH) {
+      errors.password = `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`
+    } else {
+      // Recommandation CNIL 2022 (cas 2) : au moins 3 types de caractères sur 4
+      // (minuscules, majuscules, chiffres, caractères spéciaux).
+      const types = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z\d]/]
+        .filter((regle) => regle.test(values.password)).length
+      if (types < 3) {
+        errors.password = 'Utilisez au moins 3 types : minuscules, majuscules, chiffres, caractères spéciaux.'
+      }
+    }
+    // Confirmation : les deux mots de passe doivent être identiques.
+    if (!values.confirmPassword) {
+      errors.confirmPassword = 'Veuillez confirmer votre mot de passe.'
+    } else if (values.confirmPassword !== values.password) {
+      errors.confirmPassword = 'Les deux mots de passe ne sont pas identiques.'
+    }
   }
+
   // RGPD : la création de compte est impossible sans consentement explicite.
   if (tab === 'inscription' && !consent) {
     errors.consent = 'Veuillez accepter la politique de confidentialité pour créer votre compte.'
@@ -200,7 +218,7 @@ export default function AuthModal() {
   }) {
     const id = `${baseId}-${field}`
     const error = errors[field]
-    const isPassword = field === 'password'
+    const isPassword = options.type === 'password'
 
     return (
       <div className="auth-field">
@@ -318,7 +336,7 @@ export default function AuthModal() {
 
                 {renderField('password', 'Mot de passe', {
                   type: 'password',
-                  placeholder: isLogin ? '••••••••' : `Minimum ${PASSWORD_MIN_LENGTH} caractères`,
+                  placeholder: isLogin ? '••••••••' : `Ex : Poussette2026`,
                   autoComplete: isLogin ? 'current-password' : 'new-password',
                   icon: 'lock',
                   labelAction: isLogin && (
@@ -326,6 +344,14 @@ export default function AuthModal() {
                       Mot de passe oublié ?
                     </button>
                   ),
+                })}
+
+                {/* Deuxième saisie du mot de passe, uniquement à l'inscription. */}
+                {!isLogin && renderField('confirmPassword', 'Confirmer le mot de passe', {
+                  type: 'password',
+                  placeholder: 'Saisissez à nouveau le mot de passe',
+                  autoComplete: 'new-password',
+                  icon: 'lock',
                 })}
 
                 {/* Case de consentement RGPD, obligatoire pour créer un compte. */}
@@ -344,8 +370,7 @@ export default function AuthModal() {
                       />
                       <span>
                         J'accepte que mon nom d'utilisateur et mon email soient utilisés pour gérer mon compte,
-                        conformément à la{' '}
-                        {/* Lien vers la politique de confidentialité*/}
+                          {/* Lien vers la politique de confidentialité à ajouter plus tard. */}
                         conformément à la politique de confidentialité (RGPD).
                       </span>
                     </label>
