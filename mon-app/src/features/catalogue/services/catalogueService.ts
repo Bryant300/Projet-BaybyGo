@@ -4,6 +4,7 @@ import type { CatalogueCategory, CatalogueImage, CatalogueProduct, ProductDetail
 interface CategoryRow {
   id: string
   name: string
+  slug: string
   image_url: string | null
 }
 
@@ -32,10 +33,11 @@ type DetailRow = Omit<ProductDetails, 'category' | 'images'> & {
 
 const pageSize = 100
 
-function mapImage(photo: ImageRow | undefined, productName: string): CatalogueImage | null {
-  if (!photo) return null
-  const src = photo.image_url.trim()
-  return src ? { src, alt: photo.alt_text?.trim() || productName } : null
+function mapImages(photos: ImageRow[], productName: string): CatalogueImage[] {
+  return photos.flatMap((photo) => {
+    const src = photo.image_url.trim()
+    return src ? [{ src, alt: photo.alt_text?.trim() || productName }] : []
+  })
 }
 
 async function readPages<Row>(fetchPage: (offset: number, end: number) => PromiseLike<{
@@ -62,7 +64,7 @@ export async function fetchCatalogue(signal: AbortSignal): Promise<CatalogueCate
   const [categories, products] = await Promise.all([
     readPages<CategoryRow>((offset, end) => client
       .from('categories')
-      .select('id,name,image_url', { count: 'exact' })
+      .select('id,name,slug,image_url', { count: 'exact' })
       .eq('is_active', true)
       .order('name')
       .order('id')
@@ -83,7 +85,6 @@ export async function fetchCatalogue(signal: AbortSignal): Promise<CatalogueCate
       .order('is_primary', { referencedTable: 'product_images', ascending: false })
       .order('sort_order', { referencedTable: 'product_images' })
       .order('id', { referencedTable: 'product_images' })
-      .limit(1, { referencedTable: 'product_images' })
       .range(offset, end)
       .abortSignal(signal)
       .overrideTypes<ProductRow[], { merge: false }>()),
@@ -91,7 +92,7 @@ export async function fetchCatalogue(signal: AbortSignal): Promise<CatalogueCate
 
   const groups = new Map<string, CatalogueCategory>()
   for (const category of categories) {
-    groups.set(category.id, { id: category.id, name: category.name, imageUrl: category.image_url, products: [] })
+    groups.set(category.id, { id: category.id, name: category.name, slug: category.slug, imageUrl: category.image_url, products: [] })
   }
 
   for (const row of products) {
@@ -105,7 +106,7 @@ export async function fetchCatalogue(signal: AbortSignal): Promise<CatalogueCate
       description: row.description,
       minAgeMonths: row.min_age_months,
       maxAgeMonths: row.max_age_months,
-      image: mapImage(row.product_images[0], row.name),
+      image: mapImages(row.product_images, row.name)[0] ?? null,
     }
     groups.get(row.category_id)?.products.push(product)
   }
@@ -142,7 +143,7 @@ export async function fetchProductDetails(slug: string, signal: AbortSignal): Pr
   return {
     ...product,
     category: categories,
-    images: product_images.map((photo) => mapImage(photo, product.name)).filter((image) => image !== null),
+    images: mapImages(product_images, product.name),
   }
 }
 
