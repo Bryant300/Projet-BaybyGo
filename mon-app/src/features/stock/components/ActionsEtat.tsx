@@ -1,4 +1,4 @@
-// STOCK02 : faire avancer l'état d'un exemplaire
+// STOCK02 + STOCK04 : faire avancer l'état d'un exemplaire
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { getSupabaseClient } from "../../../lib/supabase";
@@ -27,7 +27,7 @@ interface Props {
 export default function ActionsEtat({ unite, onChange }: Props) {
   const [note, setNote] = useState("");
   // La description ne se déplie qu'après un clic sur « Abîmé » ou « Réparé »
-  const [saisie, setSaisie] = useState<"" | "abime" | "repare">("");
+  const [saisie, setSaisie] = useState<"" | "abime" | "repare" | "retire">("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState("");
 
@@ -71,14 +71,41 @@ export default function ActionsEtat({ unite, onChange }: Props) {
     }
   }
 
-  function ouvrir(type: "" | "abime" | "repare") {
+  function ouvrir(type: "" | "abime" | "repare" | "retire") {
     setSaisie(type);
     setErreur("");
   }
 
+  // Réservations à venir sur cet exemplaire (pas encore commencées)
+  const reservations = unite.reservation_items.filter(
+    (r) =>
+      (r.status === "pending" || r.status === "confirmed") &&
+      new Date(r.end_at) > new Date(),
+  ).length;
+
   function valider(event: FormEvent) {
     event.preventDefault();
     const texte = note.trim();
+
+    // STOCK04 : retrait définitif du stock louable, motif obligatoire
+    if (saisie === "retire") {
+      if (!texte) return setErreur("Indiquez le motif du retrait.");
+      if (
+        reservations > 0 &&
+        !window.confirm(
+          `Attention : ${unite.inventory_code} a ${reservations} réservation(s) à venir. Le retirer quand même du stock ?`,
+        )
+      )
+        return;
+      return executer([
+        "retire_product_unit",
+        {
+          p_product_unit_id: unite.id,
+          p_reason: texte,
+          p_confirm: reservations > 0,
+        },
+      ]);
+    }
 
     if (saisie === "repare" && reparation) {
       // La base impose : commencer, terminer, puis valider la propreté
@@ -105,11 +132,6 @@ export default function ActionsEtat({ unite, onChange }: Props) {
     if (!texte) return setErreur("Décrivez le problème.");
 
     // STOCK01 : prévenir avant de retirer un exemplaire déjà réservé
-    const reservations = unite.reservation_items.filter(
-      (r) =>
-        (r.status === "pending" || r.status === "confirmed") &&
-        new Date(r.end_at) > new Date(),
-    ).length;
     if (
       reservations > 0 &&
       !window.confirm(
@@ -162,7 +184,9 @@ export default function ActionsEtat({ unite, onChange }: Props) {
             placeholder={
               saisie === "abime"
                 ? "Quel est le problème ?"
-                : "Réparation effectuée (facultatif)"
+                : saisie === "retire"
+                  ? "Motif du retrait (cassé, perdu, volé…)"
+                  : "Réparation effectuée (facultatif)"
             }
             aria-label={`Description pour ${unite.inventory_code}`}
           />
@@ -200,6 +224,19 @@ export default function ActionsEtat({ unite, onChange }: Props) {
           {horsService &&
             !reparation &&
             bouton("À réparer", () => ouvrir("abime"))}
+
+          {/* STOCK04 : sortir l'exemplaire du stock louable, ou l'y remettre */}
+          {unite.status !== "rented" &&
+            unite.status !== "retired" &&
+            bouton("Retirer", () => ouvrir("retire"))}
+
+          {unite.status === "retired" &&
+            bouton("Remettre en stock", () =>
+              executer([
+                "restore_product_unit",
+                { p_product_unit_id: unite.id },
+              ]),
+            )}
         </>
       )}
 
