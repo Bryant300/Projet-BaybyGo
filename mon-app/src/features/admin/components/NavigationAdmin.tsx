@@ -7,6 +7,7 @@ const onglets = [
   { nom: "Tableau de bord", chemin: "/admin" },
   { nom: "Stock", chemin: "/stock" },
   { nom: "Produits & Catégories", chemin: "/produits" },
+  { nom: "Clients", chemin: "/clients" },
 ];
 
 export default function NavigationAdmin() {
