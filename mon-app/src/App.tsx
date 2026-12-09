@@ -5,6 +5,7 @@ import HomePage from './features/accueil/HomePage'
 import CataloguePage from './features/catalogue/CataloguePage'
 import ProductDetailPage from './features/catalogue/ProductDetailPage'
 import CatalogueSearch from './features/catalogue/components/CatalogueSearch'
+import ProductAvailability from './features/reservations/components/ProductAvailability'
 import './App.css'
 import GestionStock from './features/stock/components/GestionStock'
 
@@ -33,9 +34,11 @@ function App() {
           <Route index element={<HomePage />} />
           <Route path="stock" element={<GestionStock />} />
           <Route path={publicPaths.catalogue} element={<CataloguePage />} />
-          <Route path={`${publicPaths.catalogue}/:slug`} element={<ProductDetailPage />} />
-          {temporaryPages.map(({ path, title }) => (
-            <Route key={path} path={path} element={<TemporaryPage title={title} />} />
+          <Route
+            path={`${publicPaths.catalogue}/:slug`}
+            element={<ProductDetailPage renderAvailability={(product) => <ProductAvailability productId={product.id} />} />}
+          />
+          {temporaryPages.map(({ path, title }) => (            <Route key={path} path={path} element={<TemporaryPage title={title} />} />
           ))}
           <Route path="*" element={<TemporaryPage title="Page introuvable" />} />
         </Route>

@@ -151,7 +151,7 @@ interface AvailabilityRow {
   available_stock: number | string
 }
 
-export async function fetchAvailableProductIds(startAt: string, endAt: string, signal: AbortSignal) {
+export async function fetchProductAvailability(startAt: string, endAt: string, signal: AbortSignal) {
   const client = await getSupabaseClient()
   if (!client) throw new Error('Configuration Supabase indisponible')
   signal.throwIfAborted()
@@ -167,5 +167,10 @@ export async function fetchAvailableProductIds(startAt: string, endAt: string, s
     return { ...response, data: Array.isArray(response.data) ? response.data : null }
   })
 
-  return new Set(rows.filter((row) => Number(row.available_stock) > 0).map((row) => row.product_id))
+  return new Map(rows.map((row) => [row.product_id, Number(row.available_stock)]))
+}
+
+export async function fetchAvailableProductIds(startAt: string, endAt: string, signal: AbortSignal) {
+  const stock = await fetchProductAvailability(startAt, endAt, signal)
+  return new Set([...stock].filter(([, units]) => units > 0).map(([id]) => id))
 }
