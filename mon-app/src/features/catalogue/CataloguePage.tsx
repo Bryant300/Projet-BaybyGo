@@ -167,6 +167,9 @@ export default function CataloguePage() {
       {catalogue.status === 'loaded' && (
         <>
           {categories.length > 0 && <CategoryNavigation categories={categories} selected={selected} onToggle={(id) => toggleFilter('categorie', id)} />}
+          {(allProducts.length > 0 || categories.some((category) => category.imageUrl)) && (
+            <p className="catalogue-visual-notice">Visuels illustratifs, non contractuels.</p>
+          )}
           <div className="catalogue-toolbar">
             <h2 ref={resultTitle} tabIndex={-1} aria-live="polite">
               {checkingAvailability ? 'Vérification des disponibilités…' : `${products.length} ${products.length === 1 ? 'équipement' : 'équipements'}`}
