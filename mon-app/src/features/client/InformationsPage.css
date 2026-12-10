@@ -1,0 +1,178 @@
+/* CLIENT — Page « Informations personnelles ».
+   Les styles communs (page, salutation, onglets, messages) sont dans MesReservationsPage.css. */
+
+.info-page {
+  display: grid;
+  gap: 24px;
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+/* --- Cartes (une par formulaire) --- */
+.info-card {
+  display: grid;
+  gap: 20px;
+  padding: 28px;
+  border: 1px solid var(--public-border);
+  border-radius: 16px;
+  background: var(--public-white);
+}
+
+.info-card__head {
+  display: grid;
+  gap: 4px;
+}
+
+.info-card__head h2 {
+  color: var(--public-contact-text);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.info-card__head p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.info-card__head strong {
+  color: var(--public-contact-text);
+  overflow-wrap: anywhere;
+}
+
+/* Deux champs côte à côte (une seule colonne sur mobile) */
+.info-card__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.info-card__narrow {
+  max-width: 420px;
+}
+
+.info-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+/* Carte Newsletter : texte à gauche, badge à droite */
+.info-card--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.info-card--inline .info-card__head {
+  flex: 1 1 320px;
+}
+
+/* --- Champs --- */
+.info-field {
+  display: grid;
+  align-content: start; /* le libellé reste en haut même si le champ voisin a une aide */
+  gap: 6px;
+}
+
+.info-field label {
+  color: var(--public-contact-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.info-field input {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #c9d3ce;
+  border-radius: 10px;
+  background: var(--public-white);
+  color: var(--public-contact-text);
+  font: inherit;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.info-field input:focus-visible {
+  outline: 2px solid var(--public-green);
+  outline-offset: 1px;
+}
+
+.info-field input[aria-invalid='true'] {
+  border-color: #b0322a;
+}
+
+.info-field__hint {
+  color: #5b6a63;
+  font-size: 13px;
+}
+
+.info-field__error {
+  color: #b0322a;
+  font-size: 13px;
+}
+
+/* --- Boutons --- */
+.info-button {
+  min-height: 46px;
+  padding: 0 24px;
+  border: 1px solid var(--public-green);
+  border-radius: 9999px;
+  background: var(--public-green);
+  color: var(--public-white);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.info-button--outline {
+  background: var(--public-white);
+  color: var(--public-green);
+}
+
+.info-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.info-button:focus-visible {
+  outline: 2px solid var(--public-green);
+  outline-offset: 2px;
+}
+
+/* --- Messages après envoi --- */
+.info-feedback {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.info-feedback--success {
+  color: var(--public-green);
+}
+
+.info-feedback--error {
+  color: #b0322a;
+}
+
+/* --- Badge « Bientôt disponible » (Newsletter, COM04) --- */
+.info-badge {
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: #f6f3ec;
+  color: #5b6a63;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .info-card {
+    padding: 20px;
+  }
+
+  .info-card__row {
+    grid-template-columns: 1fr;
+  }
+}

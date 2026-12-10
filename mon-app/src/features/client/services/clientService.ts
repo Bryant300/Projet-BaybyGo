@@ -203,3 +203,90 @@ export async function getMyReservation(reservationId: string): Promise<Reservati
     deposit: row.deposit ? { ...row.deposit, amount: Number(row.deposit.amount) } : null,
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Informations personnelles (onglet « Informations personnelles »)    */
+/* ------------------------------------------------------------------ */
+
+/** Coordonnées modifiables par la famille (colonnes autorisées par les GRANT de `profiles`). */
+export interface MyProfile {
+  firstName: string
+  lastName: string
+  phone: string
+}
+
+/** Lit les coordonnées du compte connecté. La règle RLS « Read own profile » limite à son propre profil. */
+export async function getMyProfile(userId: string): Promise<MyProfile> {
+  const client = await requireClient()
+  const { data, error } = await client
+    .from('profiles')
+    .select('first_name, last_name, phone')
+    .eq('id', userId)
+    .single()
+
+  if (error || !data) {
+    console.error('profiles (lecture) :', error?.message)
+    throw new Error('Impossible de charger vos informations. Veuillez réessayer.')
+  }
+  return { firstName: data.first_name ?? '', lastName: data.last_name ?? '', phone: data.phone ?? '' }
+}
+
+/**
+ * Enregistre prénom, nom et téléphone.
+ * L'identifiant vient de la session (jamais du formulaire) et la règle RLS « Update own profile »
+ * refuse de toute façon la modification du profil d'un autre compte (AUTH02).
+ * Seules ces trois colonnes sont envoyées : le rôle ne peut pas être modifié ici.
+ */
+export async function updateMyProfile(userId: string, profile: MyProfile): Promise<void> {
+  const client = await requireClient()
+  const { error } = await client
+    .from('profiles')
+    .update({
+      first_name: profile.firstName.trim(),
+      last_name: profile.lastName.trim(),
+      phone: profile.phone.trim() || null,
+    })
+    .eq('id', userId)
+
+  if (error) {
+    console.error('profiles (mise à jour) :', error.message)
+    throw new Error('Impossible d’enregistrer vos informations. Veuillez réessayer.')
+  }
+}
+
+/** Longueur minimale du mot de passe : même règle que l'inscription (AuthModal). */
+export const PASSWORD_MIN_LENGTH = 8
+
+/**
+ * Vérifie la solidité d'un nouveau mot de passe (même règle que l'inscription, CNIL 2022 :
+ * au moins 8 caractères et 3 types sur 4). Renvoie le message d'erreur, ou null si tout va bien.
+ */
+export function passwordProblem(password: string): string | null {
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères.`
+  }
+  const types = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z\d]/].filter((regle) => regle.test(password)).length
+  if (types < 3) return 'Utilisez au moins 3 types : minuscules, majuscules, chiffres, caractères spéciaux.'
+  return null
+}
+
+/**
+ * Change le mot de passe du compte connecté.
+ * 1. On vérifie d'abord le mot de passe actuel (Supabase ne le demande pas) : quelqu'un qui trouve
+ *    un ordinateur resté connecté ne peut donc pas changer le mot de passe.
+ * 2. Puis on enregistre le nouveau mot de passe avec auth.updateUser.
+ */
+export async function changeMyPassword(email: string, currentPassword: string, newPassword: string): Promise<void> {
+  const client = await requireClient()
+
+  const check = await client.auth.signInWithPassword({ email, password: currentPassword })
+  if (check.error) throw new Error('Le mot de passe actuel est incorrect.')
+
+  const { error } = await client.auth.updateUser({ password: newPassword })
+  if (!error) return
+
+  console.error('auth.updateUser :', error.message)
+  if (error.code === 'same_password') throw new Error('Le nouveau mot de passe doit être différent de l’actuel.')
+  if (error.code === 'weak_password') throw new Error('Ce mot de passe est trop faible. Choisissez-en un plus varié.')
+  throw new Error('Impossible de changer le mot de passe. Veuillez réessayer.')
+}

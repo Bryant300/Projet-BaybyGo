@@ -9,6 +9,7 @@ import AuthModal from "./features/auth/AuthModal";
 import AuthProvider from "./features/auth/AuthProvider";
 import MesReservationsPage from "./features/client/MesReservationsPage";
 import ReservationDetailPage from "./features/client/ReservationDetailPage";
+import InformationsPage from "./features/client/InformationsPage";
 import ProductAvailability from "./features/reservations/components/ProductAvailability";
 import "./App.css";
 import GestionStock from "./features/stock/components/GestionStock";
@@ -57,6 +58,7 @@ function App() {
             path={`${publicPaths.compte}/reservations/:id`}
             element={<ReservationDetailPage />}
           />
+           <Route path={`${publicPaths.compte}/informations`}element={<InformationsPage />}/>
           <Route
             path={`${publicPaths.catalogue}/:slug`}
             element={
