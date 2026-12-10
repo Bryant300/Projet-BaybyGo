@@ -6,7 +6,6 @@
 //   2. carte « Dates & Point de retrait » ;
 //   3. carte « Équipement loué » (photo, nom, prix/jour × jours) ;
 //   4. « Récapitulatif » (sous-total, retrait gratuit, total, caution) ;
-//   5. « Besoin d'aide ? » (e-mail à l'atelier avec la référence).
 // Les données viennent de la fonction serveur get_my_reservation(id), qui vérifie que la réservation
 // appartient bien au compte connecté.
 import { useEffect, useState } from 'react'
@@ -68,11 +67,6 @@ const BoxIcon = () => (
 const LockIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
     <rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
-  </svg>
-)
-const HelpIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01" />
   </svg>
 )
 
@@ -260,14 +254,7 @@ export default function ReservationDetailPage() {
             )}
           </section>
 
-          {/*   5. « Besoin d'aide ? » (lien vers les coordonnées de l'atelier, comme « Contacter » du header). */}
-          <section className="detail-help" aria-labelledby="detail-help">
-            <h2 id="detail-help"><HelpIcon /> Besoin d’aide ?</h2>
-            <p>Une question sur cette location ou besoin de modifier vos dates ?</p>
-             <a className="detail-help__button" href="#contact">
-              Contacter l’atelier
-            </a>
-          </section>
+          
         </aside>
       </div>
     </div>

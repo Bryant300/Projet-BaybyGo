@@ -276,36 +276,3 @@
   font-size: 24px;
 }
 
-/* --- Besoin d'aide ? --- */
-.detail-help {
-  display: grid;
-  gap: 12px;
-  padding: 24px;
-  border-radius: 16px;
-  background: #e8f0e3;
-}
-
-.detail-help h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--public-contact-text);
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.detail-help p {
-  font-size: 14px;
-}
-
-.detail-help__button {
-  display: block;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: var(--public-green);
-  color: var(--public-white);
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-  text-decoration: none;
-}
