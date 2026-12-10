@@ -1,6 +1,4 @@
-/* AGENCE02 : tableau de bord, valeurs reprises de la maquette Figma (cartes blanches, titres en serif) */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@400;500&display=swap");
-
+/* AGENCE02 : tableau de bord, valeurs reprises de la maquette Figma (cartes blanches) */
 .tdb {
   box-sizing: border-box;
   display: flex;
@@ -12,7 +10,7 @@
   background: #fff;
   color: #374151;
   font:
-    400 14px/20px Inter,
+    400 14px/20px "Nunito Sans",
     system-ui,
     sans-serif;
   text-align: left;
@@ -38,7 +36,7 @@
 
 .tdb__titre-serif {
   color: #1f2937;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: Nunito, "Nunito Sans", system-ui, sans-serif;
   font-weight: 500;
 }
 
@@ -94,7 +92,7 @@
 
 .tdb h2 {
   color: #1f2937;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: Nunito, "Nunito Sans", system-ui, sans-serif;
   font-size: 18px;
   font-weight: 500;
   line-height: 24px;
@@ -257,7 +255,7 @@
   background: none;
   color: #1f2937;
   font:
-    500 13px/16px Inter,
+    500 13px/16px "Nunito Sans",
     system-ui,
     sans-serif;
   cursor: pointer;
@@ -622,7 +620,7 @@
   background: #fff;
   color: #374151;
   font:
-    500 12px/16px Inter,
+    500 12px/16px "Nunito Sans",
     system-ui,
     sans-serif;
 }
