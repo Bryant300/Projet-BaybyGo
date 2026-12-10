@@ -11,17 +11,8 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { publicPaths } from '../../components/layout/publicNavigation'
 import { useAuth } from '../auth/useAuth'
-import { getMyName, getMyReservations, type ClientReservation, type ReservationStatus } from './services/clientService'
+import { getMyName, getMyReservations, groupArticles, statusLabels, type ClientReservation } from './services/clientService'
 import './MesReservationsPage.css'
-
-/** Libellé français et style de chaque statut. */
-const statusLabels: Record<ReservationStatus, string> = {
-  pending: 'En attente',
-  confirmed: 'Confirmée',
-  in_progress: 'En cours',
-  completed: 'Terminée',
-  cancelled: 'Annulée',
-}
 
 // Dates en français de Belgique : « 5 déc. 2026 » et « 5 décembre ».
 const shortDate = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -33,11 +24,16 @@ const onglets = [
   { nom: 'Mes réservations', chemin: publicPaths.compte },
 ]
 
-/** Titre d'une réservation : premier article, + le nombre d'articles supplémentaires. */
+/**
+ * Titre d'une réservation : premier article (× quantité s'il y a plusieurs exemplaires identiques),
+ * + le nombre d'autres articles.
+ */
 function reservationTitle(reservation: ClientReservation): string {
-  const [first, ...others] = reservation.articles
+  const [first, ...others] = groupArticles(reservation.articles)
   if (!first) return 'Réservation'
-  return others.length > 0 ? `${first.productName} + ${others.length} article${others.length > 1 ? 's' : ''}` : first.productName
+  const name = first.quantity > 1 ? `${first.article.productName} × ${first.quantity}` : first.article.productName
+  const otherCount = others.reduce((total, group) => total + group.quantity, 0)
+  return otherCount > 0 ? `${name} + ${otherCount} article${otherCount > 1 ? 's' : ''}` : name
 }
 
 /** Ce qui est chargé pour un compte. */
@@ -110,7 +106,9 @@ export default function MesReservationsPage() {
     .filter((r) => r.status === 'in_progress')
     .sort((a, b) => a.returnAt.getTime() - b.returnAt.getTime())
 
- const metadata = session.user.user_metadata as { first_name?: string; last_name?: string }
+  // Nom : d'abord le profil ; sinon les informations saisies à l'inscription (métadonnées Supabase),
+  // car le profil reste vide quand la confirmation par e-mail est activée.
+  const metadata = session.user.user_metadata as { first_name?: string; last_name?: string }
   const fullName = [name.firstName ?? metadata.first_name, name.lastName ?? metadata.last_name]
     .filter(Boolean)
     .join(' ')
@@ -185,7 +183,7 @@ export default function MesReservationsPage() {
                         <p className="client-reservation__meta">
                           #{reservation.reference} · {shortDate.format(reservation.pickupAt)} – {shortDate.format(reservation.returnAt)}
                         </p>
-                                                <span className={`client-status client-status--${reservation.status}`}>
+                        <span className={`client-status client-status--${reservation.status}`}>
                           {statusLabels[reservation.status]}
                         </span>
                       </div>
