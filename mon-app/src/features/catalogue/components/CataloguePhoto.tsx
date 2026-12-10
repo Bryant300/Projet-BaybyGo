@@ -4,9 +4,10 @@ import type { CatalogueImage } from '../types/catalogue.types'
 interface CataloguePhotoProps {
   image: CatalogueImage | null
   decorative?: boolean
+  loading?: 'eager' | 'lazy'
 }
 
-export default function CataloguePhoto({ image, decorative = false }: CataloguePhotoProps) {
+export default function CataloguePhoto({ image, decorative = false, loading = 'lazy' }: CataloguePhotoProps) {
   const [failedSource, setFailedSource] = useState<string>()
 
   return (
@@ -14,8 +15,8 @@ export default function CataloguePhoto({ image, decorative = false }: CatalogueP
       {image && image.src !== failedSource ? (
         <img
           src={image.src}
-          alt={image.alt}
-          loading="lazy"
+          alt={decorative ? '' : image.alt}
+          loading={loading}
           referrerPolicy="no-referrer"
           onError={() => setFailedSource(image.src)}
         />

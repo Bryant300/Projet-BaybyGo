@@ -12,6 +12,8 @@ import ProductAvailability from "./features/reservations/components/ProductAvail
 import "./App.css";
 import GestionStock from "./features/stock/components/GestionStock";
 import GestionProduits from "./features/produits/components/GestionProduits";
+import TableauDeBord from "./features/admin/components/TableauDeBord";
+import GestionClients from "./features/clients/components/GestionClients";
 
 function TemporaryPage({ title }: { title: string }) {
   return (
@@ -46,9 +48,13 @@ function App() {
           <Route index element={<HomePage />} />
           <Route path="stock" element={<GestionStock />} />
           <Route path="produits" element={<GestionProduits />} />
+          <Route path="admin" element={<TableauDeBord />} />
+          <Route path="clients" element={<GestionClients />} />
           <Route path={publicPaths.catalogue} element={<CataloguePage />} />
-           <Route path={publicPaths.compte} element={<MesReservationsPage />} />
-          <Route path={`${publicPaths.compte}/reservations/:id`} element={<TemporaryPage title="Détail de la réservation" />}
+          <Route path={publicPaths.compte} element={<MesReservationsPage />} />
+          <Route
+            path={`${publicPaths.compte}/reservations/:id`}
+            element={<TemporaryPage title="Détail de la réservation" />}
           />
           <Route
             path={`${publicPaths.catalogue}/:slug`}

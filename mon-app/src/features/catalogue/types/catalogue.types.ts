@@ -19,6 +19,7 @@ export interface CatalogueProduct {
 export interface CatalogueCategory {
   id: string
   name: string
+  slug: string
   imageUrl: string | null
   products: CatalogueProduct[]
 }

@@ -7,7 +7,7 @@ export default function ProductGallery({ images }: { images: CatalogueImage[] })
 
   return (
     <section className="product-gallery" aria-label="Photos du produit">
-      <CataloguePhoto image={images[selected] ?? null} />
+      <CataloguePhoto image={images[selected] ?? null} loading="eager" />
       {images.length > 1 && (
         <ul role="list">
           {images.map((image, index) => (
@@ -24,6 +24,7 @@ export default function ProductGallery({ images }: { images: CatalogueImage[] })
           ))}
         </ul>
       )}
+      {images.length > 0 && <p className="catalogue-visual-notice">Visuels illustratifs, non contractuels.</p>}
     </section>
   )
 }

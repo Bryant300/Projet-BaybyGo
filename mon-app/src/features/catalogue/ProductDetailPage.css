@@ -76,6 +76,7 @@
 }
 
 .product-gallery button[aria-pressed='true'] { border-color: var(--public-green); }
+.product-gallery button:focus-visible { outline: 2px solid var(--public-green); outline-offset: 2px; }
 .product-gallery button .catalogue-photo { border-radius: 8px; }
 
 .product-characteristics {
