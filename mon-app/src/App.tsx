@@ -7,6 +7,7 @@ import ProductDetailPage from "./features/catalogue/ProductDetailPage";
 import CatalogueSearch from "./features/catalogue/components/CatalogueSearch";
 import AuthModal from "./features/auth/AuthModal";
 import AuthProvider from "./features/auth/AuthProvider";
+import MesReservationsPage from "./features/client/MesReservationsPage";
 import ProductAvailability from "./features/reservations/components/ProductAvailability";
 import "./App.css";
 import GestionStock from "./features/stock/components/GestionStock";
@@ -25,7 +26,6 @@ function TemporaryPage({ title }: { title: string }) {
 
 const temporaryPages = [
   { path: publicPaths.securite, title: "Hygiène & Sécurité" },
-  { path: publicPaths.compte, title: "Mon compte" },
   { path: publicPaths.panier, title: "Panier de réservation" },
   { path: publicPaths.faq, title: "FAQ" },
   { path: publicPaths.fonctionnement, title: "Comment ça marche" },
@@ -36,44 +36,49 @@ function App() {
     // AUTH01 : AuthProvider garde la session ouverte sur toutes les pages.
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
+      <Routes>
+        <Route
+          element={
+            <PublicLayout
+              search={<CatalogueSearch header />}
+              account={<AuthModal />}
+            />
+          }
+        >
+          <Route index element={<HomePage />} />
+          <Route path="stock" element={<GestionStock />} />
+          <Route path="produits" element={<GestionProduits />} />
+          <Route path="admin" element={<TableauDeBord />} />
+          <Route path="clients" element={<GestionClients />} />
+          <Route path={publicPaths.catalogue} element={<CataloguePage />} />
+          <Route path={publicPaths.compte} element={<MesReservationsPage />} />
           <Route
+            path={`${publicPaths.compte}/reservations/:id`}
+            element={<TemporaryPage title="Détail de la réservation" />}
+          />
+          <Route
+            path={`${publicPaths.catalogue}/:slug`}
             element={
-              <PublicLayout
-                search={<CatalogueSearch header />}
-                account={<AuthModal />}
+              <ProductDetailPage
+                renderAvailability={(product) => (
+                  <ProductAvailability productId={product.id} />
+                )}
               />
             }
-          >
-            <Route index element={<HomePage />} />
-            <Route path="stock" element={<GestionStock />} />
-            <Route path="produits" element={<GestionProduits />} />
-            <Route path="admin" element={<TableauDeBord />} />
-            <Route path="clients" element={<GestionClients />} />
-            <Route path={publicPaths.catalogue} element={<CataloguePage />} />
+          />
+          {temporaryPages.map(({ path, title }) => (
             <Route
-              path={`${publicPaths.catalogue}/:slug`}
-              element={
-                <ProductDetailPage
-                  renderAvailability={(product) => (
-                    <ProductAvailability productId={product.id} />
-                  )}
-                />
-              }
+              key={path}
+              path={path}
+              element={<TemporaryPage title={title} />}
             />
-            {temporaryPages.map(({ path, title }) => (
-              <Route
-                key={path}
-                path={path}
-                element={<TemporaryPage title={title} />}
-              />
-            ))}
-            <Route
-              path="*"
-              element={<TemporaryPage title="Page introuvable" />}
-            />
-          </Route>
-        </Routes>
+          ))}
+          <Route
+            path="*"
+            element={<TemporaryPage title="Page introuvable" />}
+          />
+        </Route>
+      </Routes>
       </BrowserRouter>
     </AuthProvider>
   );

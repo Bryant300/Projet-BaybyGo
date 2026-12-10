@@ -1,0 +1,266 @@
+/* CLIENT01 — Page « Mon compte » / Mes réservations (maquette Figma « Clients' space »).
+   Couleurs reprises du layout public (PublicLayout.css). */
+
+.client-page {
+  width: min(100%, var(--public-width));
+  margin-inline: auto;
+  padding: 40px max(20px, calc((100% - 1120px) / 2)) 96px;
+  box-sizing: border-box;
+  color: var(--public-text);
+}
+
+.client-page :is(h1, h2, h3, p) {
+  margin: 0;
+}
+
+/* --- Salutation --- */
+.client-page__header h1 {
+  color: var(--public-green);
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 600;
+}
+
+.client-page__header p {
+  margin-top: 8px;
+}
+
+/* --- Onglets : mêmes styles que NavigationAdmin (features/admin) --- */
+.nav-client {
+  display: flex;
+  justify-content: center;
+  margin: 28px 0 40px;
+  font-family: var(--public-font);
+}
+
+.nav-client ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 5px;
+  border: 1px solid #dde4e0;
+  border-radius: 28px;
+  background: #f6f3ec;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
+  list-style: none;
+}
+
+.nav-client a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 9999px;
+  color: #404945;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-client a:hover {
+  background: #fff;
+}
+
+.nav-client a.active {
+  background: #154539;
+  color: #fff;
+}
+
+.nav-client a:focus-visible {
+  outline: 2px solid #154539;
+  outline-offset: 2px;
+}
+
+@media (max-width: 899px) {
+  .nav-client a {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+}
+
+/* --- Compteurs --- */
+.client-page__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.client-stat {
+  padding: 18px;
+  border: 1px solid var(--public-border);
+  border-radius: 12px;
+  background: var(--public-white);
+}
+
+.client-stat h2 {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.client-stat .client-stat__value {
+  margin: 16px 0 6px;
+  color: var(--public-green);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.client-stat__hint {
+  font-size: 13px;
+}
+
+/* --- Liste --- */
+.client-page__list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.client-page__list-head h2 {
+  color: var(--public-green);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.client-page__button {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: var(--public-green);
+  color: var(--public-white);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.client-reservations {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.client-reservation {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--public-border);
+  border-radius: 12px;
+  background: var(--public-white);
+}
+
+.client-reservation__photo {
+  flex: none;
+  width: 72px;
+  height: 52px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.client-reservation__photo--empty {
+  background: #eef0ea;
+}
+
+.client-reservation__info {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+
+.client-reservation__info h3 {
+  color: var(--public-contact-text);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.client-reservation__meta {
+  font-size: 13px;
+}
+
+
+/* Bouton « Voir le détail » : à droite sur ordinateur, sous les infos sur mobile */
+.client-reservation__detail {
+  flex: none;
+  margin-left: auto;
+  padding: 7px 14px;
+  border: 1px solid var(--public-border);
+  border-radius: 8px;
+  background: var(--public-white);
+  color: var(--public-contact-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.client-reservation__detail:hover,
+.client-reservation__detail:focus-visible {
+  border-color: var(--public-green);
+  color: var(--public-green);
+}
+
+@media (max-width: 560px) {
+  /* Photo à gauche, infos à droite, bouton sous les infos */
+  .client-reservation {
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    column-gap: 14px;
+    row-gap: 10px;
+  }
+
+  .client-reservation__detail {
+    grid-column: 2;
+    justify-self: start;
+    margin-left: 0;
+  }
+}
+/* --- Statuts --- */
+.client-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.client-status--pending { background: #fdf0dc; color: #8a5a12; }
+.client-status--confirmed { background: #dcefd2; color: #2f6b22; }
+.client-status--in_progress { background: #dbe9f5; color: #22507a; }
+.client-status--completed { background: #ececec; color: #4a4a4a; }
+.client-status--cancelled { background: #fbe1df; color: #9c2d24; }
+
+/* --- États --- */
+.client-page__state,
+.client-page__empty {
+  padding: 24px;
+  border-radius: 12px;
+  background: #f7f4ee;
+  text-align: center;
+}
+
+.client-page__error {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fdecea;
+  color: #b0322a;
+}
+
+.client-page__guest {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  max-width: 560px;
+}
+
+.client-page__guest h1 {
+  color: var(--public-green);
+}
