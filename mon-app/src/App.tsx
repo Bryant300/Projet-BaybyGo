@@ -8,6 +8,7 @@ import CatalogueSearch from "./features/catalogue/components/CatalogueSearch";
 import AuthModal from "./features/auth/AuthModal";
 import AuthProvider from "./features/auth/AuthProvider";
 import MesReservationsPage from "./features/client/MesReservationsPage";
+import ReservationDetailPage from "./features/client/ReservationDetailPage";
 import ProductAvailability from "./features/reservations/components/ProductAvailability";
 import "./App.css";
 import GestionStock from "./features/stock/components/GestionStock";
@@ -54,7 +55,7 @@ function App() {
           <Route path={publicPaths.compte} element={<MesReservationsPage />} />
           <Route
             path={`${publicPaths.compte}/reservations/:id`}
-            element={<TemporaryPage title="Détail de la réservation" />}
+            element={<ReservationDetailPage />}
           />
           <Route
             path={`${publicPaths.catalogue}/:slug`}
