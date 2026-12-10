@@ -50,8 +50,25 @@ export async function lireClients() {
   ]);
   const erreur = clients.error ?? locations.error;
   if (erreur) throw new Error(messageErreur(erreur.code));
+  // Une réservation n'a qu'une caution (champ unique) : Supabase renvoie alors
+  // un objet et non une liste. On remet toujours une liste pour l'affichage.
+  const lignes = (locations.data ?? []) as unknown as (Omit<
+    LocationClient,
+    "deposits"
+  > & {
+    deposits:
+      LocationClient["deposits"][number] | LocationClient["deposits"] | null;
+  })[];
   return {
     clients: (clients.data ?? []) as Client[],
-    locations: (locations.data ?? []) as unknown as LocationClient[],
+    locations: lignes.map((l) => ({
+      ...l,
+      reservation_items: l.reservation_items ?? [],
+      deposits: Array.isArray(l.deposits)
+        ? l.deposits
+        : l.deposits
+          ? [l.deposits]
+          : [],
+    })) as LocationClient[],
   };
 }

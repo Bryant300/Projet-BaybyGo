@@ -35,8 +35,8 @@ export function useAuth(): AuthState {
   return context
 }
 
-/** Page d'accueil de l'espace admin (premier onglet de NavigationAdmin). */
-export const ADMIN_HOME_PATH = '/stock'
+/** Page d'accueil de l'espace admin : le tableau de bord (premier onglet de NavigationAdmin). */
+export const ADMIN_HOME_PATH = '/admin'
 
 /** Le « bon espace » après connexion : admin → back-office, famille → Mon compte. */
 export function spaceForRole(role: UserRole): string {

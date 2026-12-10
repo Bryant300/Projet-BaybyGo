@@ -128,6 +128,7 @@ export async function lireNotes(debut: Date, fin: Date) {
   const { data, error } = await supabase
     .from("calendar_notes")
     .select("id, note_date, label, color")
+    .eq("is_active", true)
     .gte("note_date", cleJour(debut))
     .lt("note_date", cleJour(fin))
     .order("created_at");
@@ -147,8 +148,12 @@ export async function enregistrerNote(
   if (error) throw new Error(messageErreurNotes(error.code));
 }
 
+// Pas de vraie suppression (la base l'interdit) : la note est désactivée et n'apparaît plus
 export async function supprimerNote(id: string) {
   const supabase = await client();
-  const { error } = await supabase.from("calendar_notes").delete().eq("id", id);
+  const { error } = await supabase
+    .from("calendar_notes")
+    .update({ is_active: false })
+    .eq("id", id);
   if (error) throw new Error(messageErreurNotes(error.code));
 }
