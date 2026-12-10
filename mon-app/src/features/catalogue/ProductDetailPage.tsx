@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { publicPaths } from '../../components/layout/publicNavigation'
+import ProductReviews from '../avis/components/ProductReviews'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import ProductCharacteristics from './components/ProductCharacteristics'
 import ProductGallery from './components/ProductGallery'
@@ -69,6 +70,7 @@ function ProductDetail({ slug, renderPricing, renderAvailability }: ProductDetai
             <ProductGallery images={state.product.images} />
           </div>
           <ProductCharacteristics product={state.product} />
+          <ProductReviews key={state.product.id} productId={state.product.id} />
         </article>
       ) : (
         <div className="catalogue-status">
