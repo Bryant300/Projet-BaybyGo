@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { readRentalPeriod } from "../../catalogue/rentalPeriod";
 import { fetchProductAvailability } from "../../catalogue/services/catalogueService";
 import AvailabilityStatus from "./AvailabilityStatus";
+import "./ProductAvailability.css";
 
 type ProductAvailabilityProps = {
   productId: string;
@@ -13,24 +14,51 @@ type Resultat = {
   erreur: string;
 };
 // Les dates viennent du catalogue (état de navigation) ou de l'adresse de la fiche.
+// Les dates de l'adresse passent en premier, sinon on reprend celles du catalogue.
 function lirePeriode(catalogueSearch: unknown, params: URLSearchParams) {
-  const source =
-    typeof catalogueSearch === "string"
-      ? new URLSearchParams(catalogueSearch)
-      : params;
+  const retraitUrl = params.get("retrait");
+  const retourUrl = params.get("retour");
+  if (retraitUrl || retourUrl) {
+    return { retrait: retraitUrl ?? "", retour: retourUrl ?? "" };
+  }
+  const source = new URLSearchParams(
+    typeof catalogueSearch === "string" ? catalogueSearch : "",
+  );
   return {
     retrait: source.get("retrait") ?? "",
     retour: source.get("retour") ?? "",
   };
 }
-
 function ProductAvailability({ productId }: ProductAvailabilityProps) {
   const { state } = useLocation();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const [erreurSaisie, setErreurSaisie] = useState("");
   const [resultat, setResultat] = useState<Resultat>();
 
   const { retrait, retour } = lirePeriode(state?.catalogueSearch, params);
   const periode = readRentalPeriod(retrait, retour);
+  function appliquerPeriode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const donnees = new FormData(event.currentTarget);
+    const nouveauRetrait = String(donnees.get("retrait") ?? "");
+    const nouveauRetour = String(donnees.get("retour") ?? "");
+    const verification = readRentalPeriod(nouveauRetrait, nouveauRetour);
+
+    if (verification.status !== "valid") {
+      setErreurSaisie(
+        verification.status === "invalid"
+          ? verification.message
+          : "Choisissez une date de retrait et une date de retour.",
+      );
+      return;
+    }
+
+    setErreurSaisie("");
+    const suivant = new URLSearchParams(params);
+    suivant.set("retrait", nouveauRetrait);
+    suivant.set("retour", nouveauRetour);
+    setParams(suivant, { replace: true, state });
+  }
   const startAt = periode.status === "valid" ? periode.startAt : null;
   const endAt = periode.status === "valid" ? periode.endAt : null;
   const cle = startAt && endAt ? `${productId}/${startAt}/${endAt}` : null;
@@ -48,7 +76,11 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
       },
       () => {
         if (!requete.signal.aborted) {
-          setResultat({ cle, quantite: null, erreur: "Impossible de vérifier la disponibilité. Réessayez." });
+          setResultat({
+            cle,
+            quantite: null,
+            erreur: "Impossible de vérifier la disponibilité. Réessayez.",
+          });
         }
       },
     );
@@ -61,10 +93,45 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
   const erreurPeriode = periode.status === "invalid" ? periode.message : "";
 
   return (
-    <AvailabilityStatus
-      quantiteDisponible={resultatCourant?.quantite ?? null}
-      chargement={cle !== null && !resultatCourant}
-      erreur={erreurPeriode || (resultatCourant?.erreur ?? "")}
-    />
+    <div className="product-availability">
+      <form key={`${retrait}/${retour}`} noValidate onSubmit={appliquerPeriode}>
+        <fieldset>
+          <legend>Vérifier la disponibilité</legend>
+          <p className="product-availability__hint">Heure de Belgique</p>
+          <div className="product-availability__dates">
+            <label className="product-availability__date">
+              Date et heure de retrait
+              <input
+                name="retrait"
+                type="datetime-local"
+                defaultValue={retrait}
+              />
+            </label>
+            <label className="product-availability__date">
+              Date et heure de retour
+              <input
+                name="retour"
+                type="datetime-local"
+                defaultValue={retour}
+              />
+            </label>
+          </div>
+          <button type="submit" className="product-availability__submit">
+            Vérifier
+          </button>
+          {erreurSaisie && (
+            <p role="alert" className="product-availability__error">
+              {erreurSaisie}
+            </p>
+          )}
+        </fieldset>
+      </form>
+      <AvailabilityStatus
+        quantiteDisponible={resultatCourant?.quantite ?? null}
+        chargement={cle !== null && !resultatCourant}
+        erreur={erreurPeriode || (resultatCourant?.erreur ?? "")}
+      />
+    </div>
   );
-}export default ProductAvailability;
+}
+export default ProductAvailability;

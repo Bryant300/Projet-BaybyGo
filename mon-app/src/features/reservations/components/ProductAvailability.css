@@ -1,0 +1,74 @@
+.product-availability {
+  display: grid;
+  gap: 12px;
+}
+
+.product-availability fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--public-border);
+  border-radius: 16px;
+  background: var(--public-cream);
+}
+
+.product-availability legend {
+  padding: 0 6px;
+  color: var(--public-contact-text);
+  font: 700 16px/24px var(--public-font);
+}
+
+.product-availability__hint {
+  color: var(--catalogue-muted);
+  font-size: 13px;
+}
+
+.product-availability__dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.product-availability__date {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--catalogue-muted);
+  font-size: 13px;
+}
+
+.product-availability__date input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1px solid var(--public-border);
+  border-radius: 8px;
+  background: var(--public-white);
+  color: var(--public-contact-text);
+  font: 14px var(--public-font);
+}
+
+.product-availability__submit {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--public-green);
+  color: var(--public-white);
+  font: 700 14px/20px var(--public-font);
+  cursor: pointer;
+}
+
+.product-availability__submit:focus-visible,
+.product-availability__date input:focus-visible {
+  outline: 2px solid var(--public-green);
+  outline-offset: 2px;
+}
+
+.product-availability__error {
+  color: #9b2c2c;
+  font-weight: 700;
+}
