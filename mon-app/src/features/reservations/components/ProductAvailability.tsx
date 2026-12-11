@@ -3,6 +3,8 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { readRentalPeriod } from "../../catalogue/rentalPeriod";
 import { fetchProductAvailability } from "../../catalogue/services/catalogueService";
 import AvailabilityStatus from "./AvailabilityStatus";
+import { useAuth } from "../../auth/useAuth";
+import ReservationForm from "./ReservationForm";
 import "./ProductAvailability.css";
 
 type ProductAvailabilityProps = {
@@ -34,7 +36,7 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
   const [params, setParams] = useSearchParams();
   const [erreurSaisie, setErreurSaisie] = useState("");
   const [resultat, setResultat] = useState<Resultat>();
-
+  const { session } = useAuth();
   const { retrait, retour } = lirePeriode(state?.catalogueSearch, params);
   const periode = readRentalPeriod(retrait, retour);
   function appliquerPeriode(event: FormEvent<HTMLFormElement>) {
@@ -131,6 +133,23 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
         chargement={cle !== null && !resultatCourant}
         erreur={erreurPeriode || (resultatCourant?.erreur ?? "")}
       />
+      {startAt &&
+        endAt &&
+        (resultatCourant?.quantite ?? 0) > 0 &&
+        (session ? (
+          <ReservationForm
+            key={cle}
+            productId={productId}
+            startAt={startAt}
+            endAt={endAt}
+            maxQuantity={resultatCourant?.quantite ?? 0}
+          />
+        ) : (
+          <p>
+            Connectez-vous avec le bouton « Mon compte » pour réserver ces
+            dates.
+          </p>
+        ))}
     </div>
   );
 }
