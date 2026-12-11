@@ -35,6 +35,8 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
   const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const [erreurSaisie, setErreurSaisie] = useState("");
+  const [reservationFaite, setReservationFaite] = useState<string | null>(null);
+  const [actualisation, setActualisation] = useState(0);
   const [resultat, setResultat] = useState<Resultat>();
   const { session } = useAuth();
   const { retrait, retour } = lirePeriode(state?.catalogueSearch, params);
@@ -87,8 +89,7 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
       },
     );
     return () => requete.abort();
-  }, [productId, startAt, endAt, cle]);
-
+  }, [productId, startAt, endAt, cle, actualisation]);
   // On n'affiche un résultat que s'il correspond au produit et aux dates actuels.
   const resultatCourant = cle && resultat?.cle === cle ? resultat : undefined;
 
@@ -135,7 +136,7 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
       />
       {startAt &&
         endAt &&
-        (resultatCourant?.quantite ?? 0) > 0 &&
+        ((resultatCourant?.quantite ?? 0) > 0 || reservationFaite === cle) &&
         (session ? (
           <ReservationForm
             key={cle}
@@ -143,6 +144,10 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
             startAt={startAt}
             endAt={endAt}
             maxQuantity={resultatCourant?.quantite ?? 0}
+            onBooked={() => {
+              setReservationFaite(cle);
+              setActualisation((n) => n + 1);
+            }}
           />
         ) : (
           <p>

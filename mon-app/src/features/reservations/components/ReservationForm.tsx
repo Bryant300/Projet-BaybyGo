@@ -11,6 +11,7 @@ type ReservationFormProps = {
   startAt: string;
   endAt: string;
   maxQuantity: number;
+  onBooked?: () => void;
 };
 
 const prix = new Intl.NumberFormat("fr-BE", {
@@ -23,6 +24,7 @@ function ReservationForm({
   startAt,
   endAt,
   maxQuantity,
+  onBooked,
 }: ReservationFormProps) {
   const [quantite, setQuantite] = useState(1);
   const [notes, setNotes] = useState("");
@@ -41,16 +43,16 @@ function ReservationForm({
     setErreur("");
     setEnvoiEnCours(true);
     try {
-      setReservation(
-        await createBooking({
-          startAt,
-          endAt,
-          productId,
-          quantity: quantite,
-          termsAccepted: conditions,
-          customerNotes: notes,
-        }),
-      );
+      const creee = await createBooking({
+        startAt,
+        endAt,
+        productId,
+        quantity: quantite,
+        termsAccepted: conditions,
+        customerNotes: notes,
+      });
+      setReservation(creee);
+      onBooked?.();
     } catch (e) {
       setErreur(
         e instanceof Error
