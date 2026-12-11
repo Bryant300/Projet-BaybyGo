@@ -5,7 +5,7 @@ import {
   createBooking,
   type CreatedBooking,
 } from "../services/reservationService";
-
+import "./ReservationForm.css";
 type ReservationFormProps = {
   productId: string;
   startAt: string;
@@ -53,7 +53,9 @@ function ReservationForm({
       );
     } catch (e) {
       setErreur(
-        e instanceof Error ? e.message : "La réservation a échoué. Veuillez réessayer.",
+        e instanceof Error
+          ? e.message
+          : "La réservation a échoué. Veuillez réessayer.",
       );
     } finally {
       setEnvoiEnCours(false);
@@ -67,8 +69,8 @@ function ReservationForm({
           Réservation confirmée : <strong>{reservation.reference}</strong>
         </p>
         <p>
-          {reservation.rentalDays} jour{reservation.rentalDays > 1 ? "s" : ""}{" "}
-          · total {prix.format(reservation.totalPrice)}
+          {reservation.rentalDays} jour{reservation.rentalDays > 1 ? "s" : ""} ·
+          total {prix.format(reservation.totalPrice)}
         </p>
         <Link to={publicPaths.compte}>Voir mes réservations</Link>
       </div>
@@ -79,7 +81,7 @@ function ReservationForm({
     <form className="reservation-form" onSubmit={envoyer}>
       <fieldset disabled={envoiEnCours}>
         <legend>Réserver ces dates</legend>
-        <label>
+        <label className="reservation-form__field">
           Quantité
           <select
             value={quantite}
@@ -92,7 +94,7 @@ function ReservationForm({
             ))}
           </select>
         </label>
-        <label>
+        <label className="reservation-form__field">
           Message pour l’agence (facultatif)
           <textarea
             value={notes}
@@ -100,7 +102,7 @@ function ReservationForm({
             onChange={(event) => setNotes(event.target.value)}
           />
         </label>
-        <label>
+        <label className="reservation-form__terms">
           <input
             type="checkbox"
             checked={conditions}
@@ -108,10 +110,14 @@ function ReservationForm({
           />
           J’accepte les conditions générales
         </label>
-        <button type="submit">
+        <button type="submit" className="reservation-form__submit">
           {envoiEnCours ? "Réservation en cours…" : "Réserver"}
         </button>
-        {erreur && <p role="alert">{erreur}</p>}
+        {erreur && (
+          <p role="alert" className="reservation-form__error">
+            {erreur}
+          </p>
+        )}
       </fieldset>
     </form>
   );
