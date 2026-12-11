@@ -8,9 +8,10 @@
 //   5. états chargement / erreur / liste vide.
 // Les données viennent de services/clientService.ts (fonction serveur get_my_reservations).
 import { useEffect, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { publicPaths } from '../../components/layout/publicNavigation'
 import { useAuth } from '../auth/useAuth'
+import ClientNav from './ClientNav'
 import { getMyName, getMyReservations, groupArticles, statusLabels, type ClientReservation } from './services/clientService'
 import './MesReservationsPage.css'
 
@@ -18,11 +19,6 @@ import './MesReservationsPage.css'
 const shortDate = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', year: 'numeric' })
 const longDate = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long' })
 
-// Onglets de l'espace famille, sur le modèle de NavigationAdmin (un onglet par page qui existe).
-// La déconnexion se trouve déjà dans le menu du bouton compte (AccountMenu).
-const onglets = [
-  { nom: 'Mes réservations', chemin: publicPaths.compte },
-]
 
 /**
  * Titre d'une réservation : premier article (× quantité s'il y a plusieurs exemplaires identiques),
@@ -120,17 +116,8 @@ export default function MesReservationsPage() {
         <h1>Bonjour{fullName ? `, ${fullName}` : ''}</h1>
         <p>Retrouvez vos locations en cours et vos prochaines réservations.</p>
       </header>
-
-      {/* Navigation de l'espace famille (« Informations personnelles » : ticket suivant) */}
-      <nav className="nav-client" aria-label="Espace famille">
-        <ul>
-          {onglets.map(({ nom, chemin }) => (
-            <li key={chemin}>
-              <NavLink to={chemin} end>{nom}</NavLink>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      
+      <ClientNav />
 
       {loading && <p className="client-page__state" role="status">Chargement de vos réservations…</p>}
       {!loading && error && <p className="client-page__error" role="alert">{error}</p>}
