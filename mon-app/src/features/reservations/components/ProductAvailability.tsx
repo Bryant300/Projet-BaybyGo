@@ -13,17 +13,21 @@ type Resultat = {
   erreur: string;
 };
 // Les dates viennent du catalogue (état de navigation) ou de l'adresse de la fiche.
+// Les dates de l'adresse passent en premier, sinon on reprend celles du catalogue.
 function lirePeriode(catalogueSearch: unknown, params: URLSearchParams) {
-  const source =
-    typeof catalogueSearch === "string"
-      ? new URLSearchParams(catalogueSearch)
-      : params;
+  const retraitUrl = params.get("retrait");
+  const retourUrl = params.get("retour");
+  if (retraitUrl || retourUrl) {
+    return { retrait: retraitUrl ?? "", retour: retourUrl ?? "" };
+  }
+  const source = new URLSearchParams(
+    typeof catalogueSearch === "string" ? catalogueSearch : "",
+  );
   return {
     retrait: source.get("retrait") ?? "",
     retour: source.get("retour") ?? "",
   };
 }
-
 function ProductAvailability({ productId }: ProductAvailabilityProps) {
   const { state } = useLocation();
   const [params] = useSearchParams();
@@ -48,7 +52,11 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
       },
       () => {
         if (!requete.signal.aborted) {
-          setResultat({ cle, quantite: null, erreur: "Impossible de vérifier la disponibilité. Réessayez." });
+          setResultat({
+            cle,
+            quantite: null,
+            erreur: "Impossible de vérifier la disponibilité. Réessayez.",
+          });
         }
       },
     );
@@ -67,4 +75,5 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
       erreur={erreurPeriode || (resultatCourant?.erreur ?? "")}
     />
   );
-}export default ProductAvailability;
+}
+export default ProductAvailability;
