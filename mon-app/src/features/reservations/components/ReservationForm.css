@@ -1,0 +1,103 @@
+.reservation-form fieldset {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--public-border);
+    border-radius: 16px;
+    background: var(--public-white);
+}
+
+.reservation-form legend {
+    padding: 0 6px;
+    color: var(--public-contact-text);
+    font: 700 16px/24px var(--public-font);
+}
+
+.reservation-form__field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    color: var(--catalogue-muted);
+    font-size: 13px;
+}
+
+.reservation-form__field select,
+.reservation-form__field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--public-border);
+    border-radius: 8px;
+    background: var(--public-white);
+    color: var(--public-contact-text);
+    font: 14px var(--public-font);
+}
+
+.reservation-form__field select {
+    min-height: 38px;
+}
+
+.reservation-form__field textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.reservation-form__terms {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--public-contact-text);
+    font-size: 14px;
+}
+
+.reservation-form__terms input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--public-green);
+}
+
+.reservation-form__submit {
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--public-green);
+    color: var(--public-white);
+    font: 700 14px/20px var(--public-font);
+    cursor: pointer;
+}
+
+.reservation-form__submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.reservation-form__submit:focus-visible,
+.reservation-form__field select:focus-visible,
+.reservation-form__field textarea:focus-visible,
+.reservation-form__terms input:focus-visible {
+    outline: 2px solid var(--public-green);
+    outline-offset: 2px;
+}
+
+.reservation-form__error {
+    color: #9b2c2c;
+    font-weight: 700;
+}
+
+.reservation-form--done {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid var(--public-border);
+    border-radius: 16px;
+    background: var(--public-cream);
+    color: var(--public-contact-text);
+}
+
+.reservation-form--done a {
+    color: var(--public-green);
+    font-weight: 700;
+}
