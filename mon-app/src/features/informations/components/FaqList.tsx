@@ -1,5 +1,6 @@
 import FaqItem from "./FaqItem";
 import { useId } from "react";
+import "./Faq.css";
 
 type FaqListProps = {
   questions: {
@@ -8,19 +9,27 @@ type FaqListProps = {
     reponse: string;
   }[];
 };
+
 function FaqList({ questions }: FaqListProps) {
   const titreId = useId();
+
   return (
-    <section aria-labelledby={titreId}>
-      <h2 id={titreId}>Questions fréquentes</h2>
-      {questions.map((item) => (
-        <FaqItem
-          key={item.id}
-          question={item.question}
-          reponse={item.reponse}
-        />
-      ))}
+    <section className="faq" aria-labelledby={titreId}>
+      <div className="faq-container">
+        <h2 id={titreId}>Questions fréquentes</h2>
+
+        <div className="faq-questions">
+          {questions.map((item) => (
+            <FaqItem
+              key={item.id}
+              question={item.question}
+              reponse={item.reponse}
+            />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
+
 export default FaqList;

@@ -1,0 +1,88 @@
+.faq {
+    padding: 48px 20px 64px;
+    background: var(--public-cream-mobile, #f7f4ee);
+    color: var(--public-text, #404945);
+    font-family: var(--public-font, 'Nunito Sans', sans-serif);
+}
+
+.faq-container {
+    max-width: 896px;
+    margin: 0 auto;
+}
+
+.faq h2 {
+    color: var(--public-green, #154539);
+    font-size: 32px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.faq-questions {
+    display: grid;
+    gap: 8px;
+    max-width: 760px;
+    margin: 32px auto 0;
+}
+
+.faq details {
+    border: none;
+    border-radius: 2px;
+    background: #ffffff;
+}
+
+.faq summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 52px;
+    padding: 12px 16px;
+    color: var(--public-green, #154539);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq summary::after {
+    content: "⌄";
+    flex-shrink: 0;
+    margin-left: 12px;
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+}
+
+.faq details[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.faq details p {
+    margin: 0;
+    padding: 0 16px 16px;
+    color: var(--public-text, #404945);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.faq summary:focus-visible {
+    outline: 2px solid #154539;
+    outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+    .faq {
+        padding: 40px 20px;
+    }
+
+    .faq h2 {
+        font-size: 28px;
+    }
+
+    .faq summary {
+        font-size: 14px;
+    }
+}

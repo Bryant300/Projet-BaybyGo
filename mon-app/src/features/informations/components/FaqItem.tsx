@@ -1,8 +1,8 @@
-type FaqItemProps = {
+type faqItemProps = {
   question: string;
   reponse: string;
 };
-function FaqItem({ question, reponse }: FaqItemProps) {
+function faqItem({ question, reponse }: faqItemProps) {
   return (
     <details>
       <summary>{question}</summary>
@@ -10,4 +10,4 @@ function FaqItem({ question, reponse }: FaqItemProps) {
     </details>
   );
 }
-export default FaqItem;
+export default faqItem;
