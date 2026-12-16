@@ -1,0 +1,120 @@
+.pickup-instructions {
+    max-width: 900px;
+    margin: 32px auto;
+    padding: 32px;
+
+    background: var(--public-white, #ffffff);
+    border: 1px solid var(--public-border, #dde4e0);
+    border-radius: 16px;
+
+    color: var(--public-text, #404945);
+    font-family: var(--public-font, "Nunito Sans", sans-serif);
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Titre */
+
+.pickup-instructions h2 {
+    margin: 0 0 24px;
+    color: var(--public-green, #154539);
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* Informations */
+
+.pickup-instructions__details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.pickup-instructions__item {
+    padding: 16px;
+    background: var(--public-cream, #faf8f5);
+    border-radius: 12px;
+}
+
+.pickup-instructions__item span {
+    display: block;
+    margin-bottom: 8px;
+
+    color: #56635e;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pickup-instructions__item p {
+    margin: 0;
+
+    color: var(--public-green, #154539);
+    font-size: 16px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Consignes */
+
+.pickup-instructions__guide {
+    margin-top: 32px;
+    padding: 24px;
+
+    background: #edf3eb;
+    border-radius: 12px;
+}
+
+.pickup-instructions__guide h3 {
+    margin: 0 0 16px;
+
+    color: var(--public-green, #154539);
+    font-size: 20px;
+}
+
+.pickup-instructions__guide ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.pickup-instructions__guide li {
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+.pickup-instructions__guide li:last-child {
+    margin-bottom: 0;
+}
+
+.reservation-summary {
+    max-width: 900px;
+    margin: 48px auto;
+    padding: 0 20px;
+}
+
+.reservation-summary h1 {
+    color: #154539;
+    font-size: 32px;
+    margin-bottom: 32px;
+}
+
+/* Responsive */
+
+@media (max-width: 767px) {
+    .pickup-instructions {
+        margin: 20px 16px;
+        padding: 20px;
+    }
+
+    .pickup-instructions h2 {
+        font-size: 22px;
+    }
+
+    .pickup-instructions__details {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .pickup-instructions__guide {
+        padding: 16px;
+    }
+}
