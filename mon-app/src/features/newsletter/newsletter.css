@@ -1,7 +1,3 @@
-/* COM04 — Newsletter : formulaire du pied de page, page de désinscription, interrupteur du compte.
-   Couleurs reprises du layout public (PublicLayout.css). */
-
-/* --- Formulaire du pied de page (même look que l'aperçu prévu dans Footer) --- */
 .newsletter-form {
   display: grid;
   gap: 10px;
