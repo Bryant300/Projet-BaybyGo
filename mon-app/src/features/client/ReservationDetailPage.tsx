@@ -6,7 +6,7 @@
 //   2. carte « Dates & Point de retrait » ;
 //   3. carte « Équipement loué » (photo, nom, prix/jour × jours) ;
 //   4. « Récapitulatif » (sous-total, retrait gratuit, total, caution) ;
-//   5. actions RESA05 (modifier les dates / annuler la réservation).
+//   5. actions RESA05 / RESA06 (modifier les dates, demander une prolongation / annuler la réservation).
 // Les données viennent de la fonction serveur get_my_reservation(id), qui vérifie que la réservation
 // appartient bien au compte connecté.
 import { useEffect, useState } from "react";
@@ -24,6 +24,10 @@ import {
   type UpdatedDatesPayload,
 } from "../reservations/components/EditReservationDatesModal";
 import { ReservationActions } from "../reservations/components/ReservationActions";
+import {
+  ExtendReservationModal,
+  type ExtensionRequestPayload,
+} from "../reservations/components/ExtendReservationModal";
 import { CancelReservationModal } from "../reservations/components/CancelReservationModal";
 import "./MesReservationsPage.css";
 import "./ReservationDetailPage.css";
@@ -151,6 +155,10 @@ export default function ReservationDetailPage() {
   const [datesOverride, setDatesOverride] = useState<
     Record<string, UpdatedDatesPayload>
   >({});
+  const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
+  const [extensionOverride, setExtensionOverride] = useState<
+    Record<string, ExtensionRequestPayload>
+  >({});
 
   // Chargement de la réservation dès que l'on sait qui est connecté.
   useEffect(() => {
@@ -234,6 +242,12 @@ export default function ReservationDetailPage() {
   }
 
   const reservationKey = `${userId}:${id}`;
+  const activeExtension = extensionOverride[reservationKey];
+  const dailyRateTotal = reservation.articles.reduce(
+    (sum, article) => sum + article.unitPricePerDay,
+    0,
+  );
+
   const isCancelled =
     cancelledOverride[reservationKey] ?? reservation.status === "cancelled";
 
@@ -324,6 +338,24 @@ export default function ReservationDetailPage() {
                 <p className="detail-box__value">{ATELIER.adresse}</p>
               </div>
             </div>
+            {activeExtension && (
+              <div className="detail-box" role="status">
+                <p className="detail-box__label">
+                  Demande de prolongation (en attente)
+                </p>
+                <p className="detail-box__value detail-box__value--small">
+                  Nouveau retour souhaité :{" "}
+                  <strong>
+                    {dateFormat.format(
+                      new Date(`${activeExtension.newReturnDate}T12:00:00`),
+                    )}
+                  </strong>{" "}
+                  (+{activeExtension.extraDays} jour
+                  {activeExtension.extraDays > 1 ? "s" : ""}, estimation{" "}
+                  {euro.format(activeExtension.estimatedExtraCost)})
+                </p>
+              </div>
+            )}
           </section>
 
           {/* 3. Équipement loué */}
@@ -449,10 +481,12 @@ export default function ReservationDetailPage() {
           </section>
         </aside>
 
-        {/* 5. Actions RESA05 */}
+        {/* 5. Actions RESA05 / RESA06 */}
         <ReservationActions
           status={isCancelled ? "cancelled" : "confirmed"}
           onEdit={() => setIsEditModalOpen(true)}
+          onExtend={() => setIsExtendModalOpen(true)}
+          hasPendingExtension={Boolean(activeExtension)}
           onCancel={() => setIsCancelModalOpen(true)}
         />
       </div>
@@ -478,6 +512,22 @@ export default function ReservationDetailPage() {
           // À connecter à clientService / Supabase avec votre collègue.
           // En attendant, mise à jour locale immédiate pour tester l'interface :
           setDatesOverride((prev) => ({ ...prev, [reservationKey]: newDates }));
+        }}
+      />
+
+      <ExtendReservationModal
+        isOpen={isExtendModalOpen}
+        reference={`#${reservation.reference}`}
+        currentReturnDate={toInputDate(displayedReturnAt)}
+        dailyRateTotal={dailyRateTotal}
+        onClose={() => setIsExtendModalOpen(false)}
+        onSubmitExtension={async (payload) => {
+          // À connecter à clientService / Supabase avec votre collègue.
+          // En attendant, mise à jour locale immédiate pour tester l'interface :
+          setExtensionOverride((prev) => ({
+            ...prev,
+            [reservationKey]: payload,
+          }));
         }}
       />
     </div>
