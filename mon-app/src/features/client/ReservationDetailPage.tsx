@@ -20,6 +20,11 @@ import {
   type ReservationDetail,
 } from "./services/clientService";
 import {
+  ChangeArticleModal,
+  type ChangeArticlePayload,
+  type ChangeableArticleOption,
+} from "../reservations/components/ChangeArticleModal";
+import {
   EditReservationDatesModal,
   type UpdatedDatesPayload,
 } from "../reservations/components/EditReservationDatesModal";
@@ -38,7 +43,30 @@ const ATELIER = {
   horaires: "10h00 – 18h30",
   fermeture: "18h30",
 };
+// Délai minimum avant le retrait pour autoriser un changement d'article (24 ou 48h).
+const CHANGE_ARTICLE_MIN_HOURS = 48;
 
+// Exemples temporaires pour tester la modale RESA07 en attendant le catalogue Supabase.
+const MOCK_REPLACEMENT_ARTICLES: ChangeableArticleOption[] = [
+  {
+    productId: "mock-yoyo-2",
+    productSlug: "poussette-yoyo-2",
+    productName: "Poussette YOYO²",
+    unitPricePerDay: 9,
+  },
+  {
+    productId: "mock-lit-parapluie",
+    productSlug: "lit-parapluie-compact",
+    productName: "Lit parapluie compact",
+    unitPricePerDay: 5,
+  },
+  {
+    productId: "mock-siege-auto",
+    productSlug: "siege-auto-isofix",
+    productName: "Siège auto Isofix",
+    unitPricePerDay: 8,
+  },
+];
 // Formats belges : « 5 déc. 2026 » et « 28,00 € ».
 const dateFormat = new Intl.DateTimeFormat("fr-BE", {
   day: "numeric",
@@ -160,6 +188,11 @@ export default function ReservationDetailPage() {
     Record<string, ExtensionRequestPayload>
   >({});
 
+  const [isChangeArticleModalOpen, setIsChangeArticleModalOpen] =
+    useState(false);
+  const [articleChangeOverride, setArticleChangeOverride] = useState<
+    Record<string, ChangeArticlePayload>
+  >({});
   // Chargement de la réservation dès que l'on sait qui est connecté.
   useEffect(() => {
     if (!userId) return;
@@ -281,7 +314,11 @@ export default function ReservationDetailPage() {
     displayedSubtotal - reservation.discountAmount,
   );
   const displayedStatus = isCancelled ? "cancelled" : reservation.status;
-
+  const activeArticleChange = articleChangeOverride[reservationKey];
+  const hoursUntilPickup =
+    (displayedPickupAt.getTime() - Date.now()) / (1000 * 60 * 60);
+  const canChangeArticle =
+    !isCancelled && hoursUntilPickup >= CHANGE_ARTICLE_MIN_HOURS;
   const days = reservation.articles[0]?.rentalDays;
   // Nombre total d'exemplaires, et lignes regroupées (exemplaires identiques = une ligne « × 2 »).
   const articleCount = reservation.articles.length;
@@ -353,6 +390,20 @@ export default function ReservationDetailPage() {
                   (+{activeExtension.extraDays} jour
                   {activeExtension.extraDays > 1 ? "s" : ""}, estimation{" "}
                   {euro.format(activeExtension.estimatedExtraCost)})
+                </p>
+              </div>
+            )}
+            {activeArticleChange && (
+              <div className="detail-box" role="status">
+                <p className="detail-box__label">
+                  Demande de changement d&apos;article (en attente)
+                </p>
+                <p className="detail-box__value detail-box__value--small">
+                  <strong>{activeArticleChange.oldProductName}</strong> →{" "}
+                  <strong>{activeArticleChange.newProductName}</strong>{" "}
+                  (différence estimée :{" "}
+                  {activeArticleChange.priceDifference > 0 ? "+" : ""}
+                  {euro.format(activeArticleChange.priceDifference)})
                 </p>
               </div>
             )}
@@ -485,6 +536,8 @@ export default function ReservationDetailPage() {
         <ReservationActions
           status={isCancelled ? "cancelled" : "confirmed"}
           onEdit={() => setIsEditModalOpen(true)}
+          onChangeArticle={() => setIsChangeArticleModalOpen(true)}
+          canChangeArticle={canChangeArticle}
           onExtend={() => setIsExtendModalOpen(true)}
           hasPendingExtension={Boolean(activeExtension)}
           onCancel={() => setIsCancelModalOpen(true)}
@@ -525,6 +578,28 @@ export default function ReservationDetailPage() {
           // À connecter à clientService / Supabase avec votre collègue.
           // En attendant, mise à jour locale immédiate pour tester l'interface :
           setExtensionOverride((prev) => ({
+            ...prev,
+            [reservationKey]: payload,
+          }));
+        }}
+      />
+      <ChangeArticleModal
+        isOpen={isChangeArticleModalOpen}
+        reference={`#${reservation.reference}`}
+        pickupAt={displayedPickupAt}
+        rentalDays={displayedDays}
+        minHoursBeforePickup={CHANGE_ARTICLE_MIN_HOURS}
+        currentArticles={groupedArticles.map(({ article }) => ({
+          productSlug: article.productSlug,
+          productName: article.productName,
+          unitPricePerDay: article.unitPricePerDay,
+        }))}
+        availableReplacements={MOCK_REPLACEMENT_ARTICLES}
+        onClose={() => setIsChangeArticleModalOpen(false)}
+        onSubmitChange={async (payload) => {
+          // À connecter à clientService / Supabase avec votre collègue.
+          // En attendant, mise à jour locale immédiate pour tester l'interface :
+          setArticleChangeOverride((prev) => ({
             ...prev,
             [reservationKey]: payload,
           }));

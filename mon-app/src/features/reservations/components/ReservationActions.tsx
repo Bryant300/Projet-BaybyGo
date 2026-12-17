@@ -6,6 +6,8 @@ interface ReservationActionsProps {
   onCancel: () => void;
   onExtend?: () => void;
   hasPendingExtension?: boolean;
+  onChangeArticle?: () => void;
+  canChangeArticle?: boolean;
 }
 
 export function ReservationActions({
@@ -14,6 +16,8 @@ export function ReservationActions({
   onCancel,
   onExtend,
   hasPendingExtension = false,
+  onChangeArticle,
+  canChangeArticle = true,
 }: ReservationActionsProps) {
   const isCancelled = status === "cancelled";
 
@@ -29,6 +33,22 @@ export function ReservationActions({
           <button type="button" className="btn-primary" onClick={onEdit}>
             Modifier les dates
           </button>
+
+          {onChangeArticle && (
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onChangeArticle}
+              disabled={!canChangeArticle}
+              title={
+                !canChangeArticle
+                  ? "Le changement d'article n'est plus possible (délai de 24/48h dépassé)."
+                  : undefined
+              }
+            >
+              Changer un article
+            </button>
+          )}
 
           {onExtend && (
             <button
