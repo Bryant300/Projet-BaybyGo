@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom'
 import { publicPaths } from '../../components/layout/publicNavigation'
 import { useAuth } from '../auth/useAuth'
 import ClientNav from './ClientNav'
+import NewsletterPreference from '../newsletter/NewsletterPreference'
 import { changeMyPassword, getMyProfile, passwordProblem, updateMyProfile, type MyProfile } from './services/clientService'
 // Styles communs de l'espace famille (page, salutation, onglets, messages), puis ceux de cette page.
 import './MesReservationsPage.css'
@@ -285,16 +286,7 @@ export default function InformationsPage() {
             </div>
           </form>
 
-          {/* 5. Newsletter — emplacement préparé pour COM04 :
-                 le ticket COM04 remplacera ce bloc par un interrupteur relié à la table des abonnés
-                 (inscription / désinscription du compte connecté). */}
-          <section className="info-card info-card--inline" aria-labelledby="info-newsletter">
-            <div className="info-card__head">
-              <h2 id="info-newsletter">Newsletter</h2>
-              <p>Nouveautés du catalogue et offres de Baby GO. Vous pourrez bientôt vous inscrire ou vous désinscrire ici.</p>
-            </div>
-            <span className="info-badge">Bientôt disponible</span>
-          </section>
+           <NewsletterPreference />
         </div>
       )}
     </div>
