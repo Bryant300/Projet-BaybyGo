@@ -1,9 +1,8 @@
 import "./ReservationActions.css";
 
 interface ReservationActionsProps {
-  status: "confirmed" | "cancelled" | "modified";
-  onEdit: () => void;
-  onCancel: () => void;
+  onEdit?: () => void;
+  onCancel?: () => void;
   onExtend?: () => void;
   hasPendingExtension?: boolean;
   onChangeArticle?: () => void;
@@ -11,7 +10,6 @@ interface ReservationActionsProps {
 }
 
 export function ReservationActions({
-  status,
   onEdit,
   onCancel,
   onExtend,
@@ -19,20 +17,13 @@ export function ReservationActions({
   onChangeArticle,
   canChangeArticle = true,
 }: ReservationActionsProps) {
-  const isCancelled = status === "cancelled";
-
   return (
     <div className="reservation-actions">
-      {isCancelled ? (
-        <p className="reservation-actions__note">
-          Cette réservation est annulée. Les modifications et demandes de
-          prolongation ne sont plus disponibles.
-        </p>
-      ) : (
-        <>
+          {onEdit && (
           <button type="button" className="btn-primary" onClick={onEdit}>
             Modifier les dates
           </button>
+          )}
 
           {onChangeArticle && (
             <button
@@ -42,7 +33,7 @@ export function ReservationActions({
               disabled={!canChangeArticle}
               title={
                 !canChangeArticle
-                  ? "Le changement d'article n'est plus possible (délai de 24/48h dépassé)."
+                  ? "Le changement d'article n'est plus possible à moins de 48 h du retrait."
                   : undefined
               }
             >
@@ -63,15 +54,13 @@ export function ReservationActions({
             </button>
           )}
 
-          <button
+          {onCancel && <button
             type="button"
             className="btn-danger-outline"
             onClick={onCancel}
           >
             Annuler la réservation
-          </button>
-        </>
-      )}
+          </button>}
     </div>
   );
 }

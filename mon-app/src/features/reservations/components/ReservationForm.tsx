@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { publicPaths } from "../../../components/layout/publicNavigation";
 import {
   createBooking,
+  quoteBooking,
+  type BookingQuote,
   type CreatedBooking,
 } from "../services/reservationService";
 import "./ReservationForm.css";
@@ -32,9 +34,36 @@ function ReservationForm({
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [erreur, setErreur] = useState("");
   const [reservation, setReservation] = useState<CreatedBooking>();
+  const [code, setCode] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [quote, setQuote] = useState<{ key: string; value?: BookingQuote; error?: string }>();
+  const key = JSON.stringify([productId, startAt, endAt, quantite, code, attempt]);
+  const currentQuote = quote?.key === key ? quote : undefined;
+  const amount = currentQuote?.value;
+
+  useEffect(() => {
+    const request = new AbortController();
+    const timer = window.setTimeout(() => {
+      quoteBooking({ productId, startAt, endAt, quantity: quantite, code }, request.signal).then(
+        (value) => {
+          if (!request.signal.aborted) setQuote({ key, value });
+        },
+        (error) => {
+          if (!request.signal.aborted) {
+            setQuote({ key, error: error instanceof Error ? error.message : "Tarif indisponible." });
+          }
+        },
+      );
+    }, code ? 350 : 0);
+    return () => {
+      window.clearTimeout(timer);
+      request.abort();
+    };
+  }, [productId, startAt, endAt, quantite, code, key]);
 
   async function envoyer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!amount || envoiEnCours) return;
     if (!conditions) {
       setErreur("Vous devez accepter les conditions générales.");
       return;
@@ -48,6 +77,8 @@ function ReservationForm({
         endAt,
         productId,
         quantity: quantite,
+        code,
+        expectedTotal: amount.total,
         termsAccepted: conditions,
         customerNotes: notes,
       });
@@ -72,8 +103,9 @@ function ReservationForm({
         </p>
         <p>
           {reservation.rentalDays} jour{reservation.rentalDays > 1 ? "s" : ""} ·
-          total {prix.format(reservation.totalPrice)}
+          total {prix.format(reservation.totalPrice)} TVA comprise
         </p>
+        <Link to={`${publicPaths.compte}/reservations/${reservation.reservationId}`}>Détail et consignes de retrait</Link>
         <Link to={publicPaths.compte}>Voir mes réservations</Link>
       </div>
     );
@@ -97,6 +129,41 @@ function ReservationForm({
           </select>
         </label>
         <label className="reservation-form__field">
+          Code promotionnel (facultatif)
+          <input
+            type="text"
+            autoComplete="off"
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value);
+              setErreur("");
+            }}
+          />
+        </label>
+        <div className="reservation-form__quote" aria-live="polite">
+          {!currentQuote && <p>Calcul du montant…</p>}
+          {currentQuote?.error && <p role="alert">{currentQuote.error}</p>}
+          {amount && (
+            <>
+              <p>{quantite} × {prix.format(amount.unitPrice)} × {amount.rentalDays} jour{amount.rentalDays > 1 ? "s" : ""} = {prix.format(amount.subtotal)}</p>
+              {amount.discount > 0 && <p>Remise de {prix.format(amount.discount)}</p>}
+              <strong>Total de la location {prix.format(amount.total)}</strong>
+              {/* PRIX03 : prix aux particuliers affichés TVA comprise ; la base n'ajoute aucune taxe. */}
+              <p className="reservation-form__hint">Montants TVA comprise.</p>
+            </>
+          )}
+          {(currentQuote?.error || erreur) && (
+            <button type="button" onClick={() => {
+              setAttempt((previous) => previous + 1);
+              setErreur("");
+            }}>Actualiser le montant</button>
+          )}
+        </div>
+        <p className="reservation-form__deposit">
+          La caution annuelle de 300 € est distincte du prix de location.
+          Elle peut couvrir la perte ou la détérioration du matériel.
+        </p>
+        <label className="reservation-form__field">
           Message pour l’agence (facultatif)
           <textarea
             value={notes}
@@ -112,7 +179,7 @@ function ReservationForm({
           />
           J’accepte les conditions générales
         </label>
-        <button type="submit" className="reservation-form__submit">
+        <button type="submit" disabled={!amount} className="reservation-form__submit">
           {envoiEnCours ? "Réservation en cours…" : "Réserver"}
         </button>
         {erreur && (

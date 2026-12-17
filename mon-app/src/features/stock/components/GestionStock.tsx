@@ -59,6 +59,7 @@ export default function GestionStock() {
   const [reference, setReference] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [onglet, setOnglet] = useState("Stock");
+  const [stockFaible, setStockFaible] = useState(false);
 
   useEffect(() => {
     lireArticles()
@@ -73,6 +74,8 @@ export default function GestionStock() {
   }
 
   const toutes = articles.flatMap((a) => a.product_units);
+  const aReapprovisionner = articles.filter((article) => compter(article.product_units, "available") <= 1);
+  const enRupture = aReapprovisionner.filter((article) => compter(article.product_units, "available") === 0);
   const compteurs = [
     {
       titre: "Disponibles",
@@ -223,6 +226,17 @@ export default function GestionStock() {
         />
       )}
 
+      {onglet === "Stock" && !chargement && !erreur && (
+        <label>
+          <input type="checkbox" checked={stockFaible} onChange={(event) => {
+            setStockFaible(event.target.checked);
+            ouvrir("");
+          }} />{" "}
+          Besoins de réapprovisionnement · {enRupture.length} en rupture,
+          {" "}{aReapprovisionner.length - enRupture.length} avec un seul exemplaire disponible
+        </label>
+      )}
+
       {onglet === "Stock" && (
         <div className="stock__tableau">
           <table>
@@ -238,6 +252,7 @@ export default function GestionStock() {
             <tbody>
               {articles.map((a, index) => {
                 const disponibles = compter(a.product_units, "available");
+                if (stockFaible && disponibles > 1) return null;
                 const etat =
                   disponibles === 0
                     ? "Indisponible"
@@ -277,6 +292,9 @@ export default function GestionStock() {
                   </Fragment>
                 );
               })}
+              {stockFaible && !aReapprovisionner.length && (
+                <tr><td colSpan={5}>Aucun stock faible.</td></tr>
+              )}
             </tbody>
           </table>
         </div>

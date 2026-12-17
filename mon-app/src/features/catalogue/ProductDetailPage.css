@@ -45,6 +45,7 @@
 }
 
 .product-detail__brand { font-weight: 700; }
+.product-detail__price { color: var(--public-green); font-size: 1.25rem; }
 
 .product-gallery {
   grid-area: gallery;

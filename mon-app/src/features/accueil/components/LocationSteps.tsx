@@ -6,8 +6,8 @@ import exchange from '../../../assets/icons/accueil-etape-echange.svg'
 const steps = [
   {
     title: 'Réservez en ligne',
-    description: 'Choisissez votre équipement, la durée souhaitée (du week-end au mois) et validez en quelques clics sans caution débitée.',
-    detail: 'Validation immédiate',
+    description: 'Choisissez votre équipement et vos dates. Vérifiez le montant de la location et les conditions de caution avant de confirmer.',
+    detail: 'Disponibilité vérifiée',
     icon: validation,
   },
   {
@@ -18,14 +18,14 @@ const steps = [
   },
   {
     title: 'Profitez l’esprit léger',
-    description: 'Bébé est confortablement installé. Besoin de prolonger votre location de quelques jours ou mois ? Faites-le en un clic depuis votre espace.',
-    detail: 'Assistance casse incluse',
+    description: 'Retrouvez vos réservations dans votre espace famille pour consulter leurs détails et les modifications possibles.',
+    detail: 'Suivi depuis votre compte',
     icon: support,
   },
   {
-    title: 'Retour ou échange',
-    description: 'Rapportez le matériel ou troquez-le pour l’équipement adapté à l’étape suivante quand bébé grandit. Empreinte débloquée le jour même.',
-    detail: 'Évolution illimitée',
+    title: 'Retour en agence',
+    description: 'Rapportez le matériel et ses accessoires à l’agence à la date prévue. Signalez tout dommage à l’équipe.',
+    detail: 'Contrôle du matériel',
     icon: exchange,
   },
 ]

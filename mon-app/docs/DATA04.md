@@ -45,12 +45,22 @@ La vérification de clôture a démarré une base vierge isolée avec Supabase C
 
 ### Conditions pour reprendre le plan
 
-1. Faire confirmer avec Robin quelle version du fichier `20261209200000` doit être consignée dans l’historique BabyGo. Documenter l’écart d’ordre des colonnes et le passage distinct par le correctif additif `20261209220000`.
-2. Valider les écarts d’ACL. Conserver les permissions distantes pour les droits privés, CLIENT01, SUIVI01, AGENCE02 et le détail de réservation. Toute proposition de révocation se traite séparément après revue des dépendances.
-3. Vérifier que la sauvegarde PostgreSQL reste fraîche au début de la fenêtre d’intervention. La sauvegarde récente et sa restauration, ainsi que l’archive Storage, sont vérifiées.
-4. Après validation explicite, traiter une version par opération. Inscrire le socle, conserver COM06, appliquer STOCK04, puis inscrire AUTH02, AGENCE02 historique, CLIENT01, SUIVI01 et AGENCE02 sans DELETE. Appliquer ensuite CAT05, DATA04 privilèges et DATA04 stock. Inscrire le détail de réservation `20261210143000` seul, puis appliquer le contrôle sans DELETE `20261210150000`. Suspendre si le schéma, les ACL ou l’historique diffèrent du relevé validé.
+Le plan d’exécution du 14 décembre 2026 est établi sur `raphmagic`, commit `dcddd7410fc37bbd855361efbfb6efda8e39e389`. La sauvegarde chiffrée `data04-20261214T085313Z-0ef2d61b` et sa restauration isolée ont été validées. Les 54 empreintes de données de la copie restaurée concordaient avec BabyGo, ainsi que le journal et les ACL contrôlées. L’inventaire des 68 objets Storage était inchangé.
 
-Après une inscription seule, comparer l’historique attendu et vérifier que les empreintes des objets et des ACL de la version sont identiques avant et après. Après STOCK04, vérifier les deux signatures, leurs propriétaires et leurs droits `EXECUTE`. Après CAT05, vérifier la table, le rôle de lecture, les politiques et les deux RPC publiques. Après la correction des privilèges, relire les ACL par défaut et les comparer à la copie isolée où elles ont été testées. Après la correction stock, vérifier les deux droits d’insertion et la politique admin. Le contrôle final doit réussir avec l’état calendrier retenu, sans écriture de données de test sur BabyGo.
+Les décisions retenues sont de préserver toutes les données et les notes actives et inactives, de conserver les ACL distantes de `service_role`, les quatre `PUBLIC EXECUTE` privés et COM06, puis d’appliquer le durcissement DATA04 des droits par défaut. Le socle historique reste une inscription de journal. Le contrôle `20261210103000` reste archivé et exclu du lot. Aucun reset, `db push` global, seed distant, rétablissement de `DELETE` ou effacement de données ne fait partie du plan.
+
+Avant la première écriture, obtenir l’accord de Robin sur AGENCE02, confirmer que le relevé d’ACL correspond aux décisions retenues et convenir de la fenêtre d’intervention. Vérifier le point de sauvegarde au début de cette fenêtre, la référence BabyGo et le journal de départ, qui doit contenir seulement `20261208213000`. Relever les empreintes de schéma, des ACL et des données par table en lecture seule. Si le relevé a changé sans explication validée, suspendre avant la première étape.
+
+### AGENCE02 — version à faire approuver par Robin
+
+| Source de `supabase/migrations/20261209200000_agence02_notes_calendrier.sql` | Définition |
+| --- | --- |
+| `c547da24`, blob `c01d211d3dd644419a8f1d50bdd261227dbf2331` | Version d’origine observée sur BabyGo. Crée les notes sans `is_active` et accorde `DELETE` à `authenticated` sous une politique admin. C’est la référence proposée à Robin pour l’inscription de `20261209200000` **au journal uniquement**. |
+| `dcddd7410fc37bbd855361efbfb6efda8e39e389`, blob `156eed0bbe3f84cf64d7258e303d2fa229b7318e` | Version fusionnée par la PR #17 sous le même horodatage. Crée `is_active` en cinquième position et omet `DELETE`. Elle reste dans le dépôt. La copier dans le dossier d’exécution pour l’inscription brouillerait la provenance de la définition initiale. |
+
+Le correctif `20261209220000_agence02_notes_sans_delete.sql`, blob `10f2ea4153773cc788c9a23e789b9495808669c1`, explique l’état actuel de BabyGo. Il a ajouté `is_active` à la fin de la table et retiré la politique et le droit `DELETE`. Après accord avec Robin sur la provenance et vérification de cet état et de ses ACL, inscrire cette version séparément. La copie du SQL d’origine sert à consigner la définition historique. Elle ne doit jamais être exécutée sur BabyGo.
+
+Les deux contrôles du calendrier doivent confirmer la même empreinte des notes avant et après chaque inscription, y compris les valeurs `is_active`, la RLS admin, les droits `UPDATE` déjà en place et l’absence de droit et de politique `DELETE` pour les rôles API publics.
 
 ## Historique de l’audit du 10 décembre 2026
 
@@ -222,16 +232,37 @@ Dans le terminal de restauration isolé, examiner d’abord l’inventaire `pg_r
 pg_restore --no-password --exit-on-error --single-transaction --no-subscriptions --dbname 'service=babygo_restore_isole' (Join-Path $data04EncryptedDir 'babygo.pgcustom')
 ```
 
-### Commandes de déploiement proposées
+### Séquence définitive et commandes de déploiement
 
-**Commandes soumises à autorisation.** Confirmer avec Robin la provenance de `20261209200000` et valider les ACL avant de reprendre cette séquence.
+**Commandes soumises à autorisation.** Les décisions du plan sont actées. Il reste à confirmer AGENCE02 avec Robin, à valider le relevé des ACL d’ouverture et à convenir de la fenêtre d’intervention avant toute écriture distante.
 
-Avant la fenêtre autorisée, vérifier la fraîcheur de la sauvegarde PostgreSQL restaurée et de l’archive Storage, puis relire l’historique et les preuves d’équivalence. Préparer un dossier d’exécution contenant les 13 fichiers approuvés, avec la version AGENCE02 validée et sans `20261210103000`. Le dossier du dépôt sur `raphmagic` conserve les fichiers de l’équipe tels que fusionnés. Lancer chaque commande séparément et vérifier le résultat de l’étape avant de passer à la suivante.
+Préparer un dossier hors Git contenant les 13 fichiers SQL approuvés, avec le blob historique AGENCE02 validé par Robin. Les fichiers fusionnés restent intacts dans `raphmagic`. Charger les fonctions ci-dessous. Elles ne déclenchent aucune écriture tant qu’une étape n’est pas invoquée.
 
 ```powershell
 $babyGoRef = 'yzaxxenwcytklojbhhvn'
 $reviewed = (Resolve-Path -LiteralPath (Read-Host 'Dossier des migrations SQL approuvees')).ProviderPath
 $script:data04ExpectedLedger = @('20261208213000')
+$script:data04Plan = [ordered]@{
+    '20261208090000' = $true
+    '20261208213000' = $true
+    '20261209120000' = $false
+    '20261209173000' = $true
+    '20261209200000' = $true
+    '20261209203000' = $true
+    '20261209210000' = $true
+    '20261209220000' = $true
+    '20261210090000' = $false
+    '20261210101000' = $false
+    '20261210102000' = $false
+    '20261210143000' = $true
+    '20261210150000' = $false
+}
+
+$agence = Join-Path $reviewed '20261209200000_agence02_notes_calendrier.sql'
+$agenceBlob = & git hash-object --no-filters -- $agence
+if ($LASTEXITCODE -ne 0 -or $agenceBlob -cne 'c01d211d3dd644419a8f1d50bdd261227dbf2331') {
+    throw 'La copie AGENCE02 ne correspond pas au blob historique de ce plan.'
+}
 
 function Confirm-Data04Ledger {
     $result = & npx.cmd supabase db query "--remote=$babyGoRef" --read-only --output-format json 'SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version'
@@ -242,8 +273,10 @@ function Confirm-Data04Ledger {
     }
 }
 
-function Invoke-Data04Step([string]$version, [bool]$recordOnly) {
+function Invoke-Data04Step([string]$version) {
     Confirm-Data04Ledger
+    $next = $script:data04Plan.Keys | Where-Object { $_ -notin $script:data04ExpectedLedger } | Select-Object -First 1
+    if (!$next -or $version -cne $next) { throw 'Version hors ordre ou deja inscrite.' }
     $stage = Join-Path $env:TEMP ('babygo-deploy-' + [Guid]::NewGuid().ToString('N'))
     $migrations = Join-Path $stage 'supabase/migrations'
     New-Item -ItemType Directory -Path $migrations -Force -ErrorAction Stop | Out-Null
@@ -253,7 +286,7 @@ function Invoke-Data04Step([string]$version, [bool]$recordOnly) {
         if ($files.Count -ne 1) { throw "Fichier approuve manquant ou ambigu pour $entry." }
         Copy-Item -LiteralPath $files[0].FullName -Destination $migrations -ErrorAction Stop
     }
-    if ($recordOnly) {
+    if ($script:data04Plan[$version]) {
         & npx.cmd supabase migration repair $version --status applied --workdir $stage "--remote=$babyGoRef"
     } else {
         & npx.cmd supabase migration up --workdir $stage "--remote=$babyGoRef"
@@ -263,21 +296,24 @@ function Invoke-Data04Step([string]$version, [bool]$recordOnly) {
     Confirm-Data04Ledger
 }
 
-# Exécuter un appel à la fois, puis vérifier les objets et droits du tableau de réconciliation.
-Invoke-Data04Step '20261208090000' $true  # Socle historique, inscription seule.
-# 20261208213000 COM06 est déjà inscrite.
-Invoke-Data04Step '20261209120000' $false # STOCK04, deux RPC à créer.
-Invoke-Data04Step '20261209173000' $true  # AUTH02, inscription seule.
-Invoke-Data04Step '20261209200000' $true  # AGENCE02, inscription seule après accord sur le SQL historique.
-Invoke-Data04Step '20261209203000' $true  # CLIENT01, inscription seule après revue de la PR #16.
-Invoke-Data04Step '20261209210000' $true  # SUIVI01, inscription seule.
-Invoke-Data04Step '20261209220000' $true  # AGENCE02 sans DELETE, après validation du correctif et des ACL.
-Invoke-Data04Step '20261210090000' $false # CAT05, après revue de la PR #15.
-Invoke-Data04Step '20261210101000' $false # Droits par défaut des futures tables.
-Invoke-Data04Step '20261210102000' $false # Droits d’ajout de stock et contrôle de la politique.
-# 20261210103000 reste publié pour l’audit. Aucune inscription et aucun rejeu sur BabyGo.
-Invoke-Data04Step '20261210143000' $true  # Détail de réservation, inscription seule après validation de l’ACL.
-Invoke-Data04Step '20261210150000' $false # Contrôle sans DELETE, en dernier.
 ```
 
-Chaque copie contient les versions enregistrées et la seule version de l’étape. La CLI peut ainsi enregistrer le nom et les instructions de la version réconciliée. Les actions `migration up` ne voient aucun autre fichier en attente. Si l’historique réel change, suspendre ce plan et construire un nouvel ordre. Le test local de `migration up --include-all` ne couvre qu’une lacune STOCK04 avec ce seul fichier en attente. Aucun `migration repair`, `migration up` distant ou changement de configuration n’a été exécuté.
+Exécuter une seule ligne du tableau à la fois après autorisation. Chaque invocation vérifie le journal avant et après, et prépare un répertoire temporaire contenant uniquement les versions enregistrées et le fichier de l’étape. `Inscrire` exécute `migration repair --status applied` et touche uniquement le journal. `Appliquer` exécute `migration up` avec la seule migration en attente.
+
+| Version | Action et appel | Contrôle spécifique avant de poursuivre |
+| --- | --- | --- |
+| `20261208090000` · Socle | Inscrire avec `Invoke-Data04Step '20261208090000'` | Aucun DDL du socle exécuté. Schéma et ACL identiques, y compris les quatre `PUBLIC EXECUTE` privés. |
+| `20261208213000` · COM06 | Conserver, aucune commande | Version déjà enregistrée. Objets, permissions et configuration du garde mailer inchangés. |
+| `20261209120000` · STOCK04 | Appliquer avec `Invoke-Data04Step '20261209120000'` | Les RPC de retrait et de rétablissement sont présentes, avec leurs propriétaires et droits attendus. Aucune ligne de stock modifiée. |
+| `20261209173000` · AUTH02 | Inscrire avec `Invoke-Data04Step '20261209173000'` | Déclencheur de protection et droits sur `profiles.role` inchangés. |
+| `20261209200000` · AGENCE02 historique | Inscrire avec `Invoke-Data04Step '20261209200000'` | SQL historique approuvé consigné au journal. Notes, RLS et ACL inchangées. Aucun droit `DELETE` rétabli. |
+| `20261209203000` · CLIENT01 | Inscrire avec `Invoke-Data04Step '20261209203000'` | `get_my_reservations()` garde sa définition et ses droits distants, sans `EXECUTE` pour `service_role`. |
+| `20261209210000` · SUIVI01 | Inscrire avec `Invoke-Data04Step '20261209210000'` | `list_customers_for_admin()` garde sa vérification admin et ses ACL distantes. |
+| `20261209220000` · AGENCE02 sans DELETE | Inscrire avec `Invoke-Data04Step '20261209220000'` | `is_active`, droits `UPDATE`, RLS et données des notes inchangés. Les droits distants de `service_role` restent identiques. |
+| `20261210090000` · CAT05 | Appliquer avec `Invoke-Data04Step '20261210090000'` | Table des avis vide, RLS active, rôle de lecture et deux RPC conformes. Aucune fixture ajoutée. |
+| `20261210101000` · DATA04 ACL | Appliquer avec `Invoke-Data04Step '20261210101000'` | Les entrées de privilèges par défaut de `PUBLIC`, `anon` et `authenticated` sur les futures tables de `public` créées par `postgres` sont retirées. ACL existantes, défauts de `service_role` et rôles gérés inchangés. |
+| `20261210102000` · DATA04 stock | Appliquer avec `Invoke-Data04Step '20261210102000'` | Seuls `product_id` et `inventory_code` sont insérables par `authenticated`, sous la politique admin. Aucune ligne modifiée. |
+| `20261210143000` · Détail de réservation | Inscrire avec `Invoke-Data04Step '20261210143000'` | `get_my_reservation(uuid)` garde sa définition et les ACL distantes, sans `EXECUTE` pour `service_role`. |
+| `20261210150000` · DATA04 contrôle | Appliquer avec `Invoke-Data04Step '20261210150000'` | Contrôle réussi. 13 versions actives enregistrées, avec `20261210103000` absent. Aucune ACL ni donnée modifiée par ce contrôle. |
+
+Après **chaque opération**, comparer le journal attendu, les ACL et les empreintes des tables existantes aux relevés pris avant l’étape. Pour une inscription seule, seule l’entrée du journal doit changer. Pour une application SQL, les seuls écarts de catalogue admis sont ceux décrits dans le tableau. La table CAT05 nouvellement créée doit être vide. Toute variation de données ou de droits sans explication vérifiée impose un arrêt immédiat. En cas d’erreur CLI, relire l’état réel avant toute nouvelle autorisation. Aucun rejeu automatique, aucune réparation de rattrapage et aucun reset. Aucune commande distante d’écriture de ce plan n’a été exécutée.

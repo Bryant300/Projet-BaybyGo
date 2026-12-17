@@ -8,7 +8,11 @@ const brusselsClock = new Intl.DateTimeFormat('sv-SE', {
   hourCycle: 'h23',
 })
 
-function brusselsInstant(value: string) {
+export function toBrusselsInput(date: Date) {
+  return brusselsClock.format(date).replace(' ', 'T')
+}
+
+export function brusselsInstant(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null
   const wallTime = new Date(`${value}:00Z`)
   if (Number.isNaN(wallTime.getTime())) return null
@@ -23,7 +27,7 @@ function brusselsInstant(value: string) {
   const matches = [...offsets]
     .filter(Number.isFinite)
     .map((offset) => new Date(wallTime.getTime() - offset))
-    .filter((instant) => brusselsClock.format(instant).replace(' ', 'T') === value)
+    .filter((instant) => toBrusselsInput(instant) === value)
 
   return matches.length === 1 ? matches[0].toISOString() : null
 }

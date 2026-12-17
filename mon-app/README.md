@@ -1,32 +1,38 @@
-# React + TypeScript + Vite
+# Baby GO
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Location de matériel de puériculture à Bruxelles : catalogue, réservation en ligne, espace famille et administration de l’agence.
 
-Currently, two official plugins are available:
+Stack : React 19, TypeScript, Vite, React Router et Supabase (PostgreSQL avec RLS, Auth, Edge Functions). Les e-mails passent par Brevo, côté serveur uniquement.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Démarrer
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Créer un fichier `.env.local`, qui n’est pas versionné, avec la clé **publique** du projet Supabase :
+
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_ANON_KEY=...
+```
+
+Aucune clé serveur, aucun jeton du mailer et aucune clé Brevo ne doit apparaître dans le frontend ou dans Git.
+
+Guides :
+
+- installation pas à pas : `docs/installation.md`, branche TECH02 de Bryan, à fusionner ;
+- base Supabase locale et migrations : [docs/DATA04-installation-locale.md](docs/DATA04-installation-locale.md).
+
+## Vérifier
+
+```bash
+npm run build
+npm run lint
+git diff --check
+```
+
+- Tests SQL (base locale uniquement) : voir `tests/`.
+- Tests des Edge Functions : voir [docs/mailer.md](docs/mailer.md).
+- État des tickets, tests exécutés, migrations à appliquer et scénario de démonstration : [docs/FINALISATION.md](docs/FINALISATION.md).

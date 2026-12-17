@@ -1,0 +1,39 @@
+.information-page {
+  display: grid;
+  gap: 20px;
+  width: min(100% - 40px, 800px);
+  margin: 0 auto;
+  padding-block: 36px 64px;
+  line-height: 1.6;
+}
+
+.information-page :is(h1, h2, p) {
+  margin: 0;
+}
+
+.information-page :is(h1, h2, a) {
+  color: var(--public-green);
+}
+
+.information-page h1 {
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.2;
+}
+
+.information-page h2 {
+  margin-bottom: 8px;
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.information-page section {
+  border: 1px solid var(--public-border);
+  border-radius: 16px;
+  background: var(--public-white);
+  padding: clamp(16px, 4vw, 28px);
+}
+
+.information-page a {
+  font-weight: 700;
+  text-underline-offset: 3px;
+}

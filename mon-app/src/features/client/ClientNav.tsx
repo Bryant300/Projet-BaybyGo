@@ -6,6 +6,7 @@ import { publicPaths } from '../../components/layout/publicNavigation'
 
 // Un onglet par page de l'espace famille.
 const onglets = [
+  { nom: 'Messages', chemin: `${publicPaths.compte}/messages` },
   { nom: 'Mes réservations', chemin: publicPaths.compte },
   { nom: 'Informations personnelles', chemin: `${publicPaths.compte}/informations` },
 ]

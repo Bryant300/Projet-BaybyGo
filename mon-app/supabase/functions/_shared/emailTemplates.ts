@@ -3,6 +3,9 @@ const fields = {
   'reservation-confirmed': ['reference', 'pickupLabel', 'returnLabel'],
   'reservation-cancelled': ['reference'],
   'return-reminder': ['reference', 'returnLabel'],
+  'pickup-reminder': ['reference', 'pickupLabel'],
+  'extension-approved': ['reference', 'returnLabel'],
+  'extension-rejected': ['reference'],
   'payment-confirmed': ['reference', 'amountLabel'],
 } as const
 
@@ -70,6 +73,32 @@ function content({ template, params }: MailTemplate): { subject: string; paragra
       return {
         subject: 'Rappel de retour de votre matériel',
         paragraphs: [`Réservation ${params.reference}.`, `Retour prévu : ${params.returnLabel}`],
+      }
+    case 'pickup-reminder':
+      return {
+        subject: 'Rappel de retrait de votre matériel',
+        paragraphs: [
+          `Réservation ${params.reference}.`,
+          `Retrait prévu : ${params.pickupLabel}`,
+          'Présentez votre numéro de réservation à l’agence. Les consignes de retrait sont disponibles dans votre espace Baby GO.',
+        ],
+      }
+    case 'extension-approved':
+      return {
+        subject: 'Votre prolongation est acceptée',
+        paragraphs: [
+          `L’agence a accepté la prolongation de la réservation ${params.reference}.`,
+          `Nouveau retour prévu : ${params.returnLabel}`,
+          'Le détail et le montant éventuel sont disponibles dans votre espace Baby GO.',
+        ],
+      }
+    case 'extension-rejected':
+      return {
+        subject: 'Votre demande de prolongation',
+        paragraphs: [
+          `L’agence n’a pas pu accepter la prolongation de la réservation ${params.reference}.`,
+          'Le retour reste prévu à la date initiale. Le motif est indiqué dans votre espace Baby GO.',
+        ],
       }
     case 'payment-confirmed':
       return {

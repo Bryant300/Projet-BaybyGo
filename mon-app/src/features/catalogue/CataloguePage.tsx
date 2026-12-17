@@ -1,90 +1,38 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { isSupabaseConfigured } from '../../lib/supabase'
 import CategoryNavigation from './components/CategoryNavigation'
 import ProductGrid from './components/ProductGrid'
 import CataloguePagination from './components/CataloguePagination'
 import CatalogueFilters from './components/CatalogueFilters'
 import CatalogueSearch from './components/CatalogueSearch'
 import { ageRanges, filterCatalogue } from './catalogueCriteria'
-import { readRentalPeriod } from './rentalPeriod'
-import { fetchAvailableProductIds, fetchCatalogue } from './services/catalogueService'
-import type { CatalogueCategory } from './types/catalogue.types'
+import { useCatalogue, useCatalogueStock } from './useCatalogue'
 import './CataloguePage.css'
-
-type CatalogueState =
-  | { status: 'unconfigured' | 'loading' | 'error' }
-  | { status: 'loaded'; categories: CatalogueCategory[] }
 
 const itemsPerPage = 6
 const nameOrder = new Intl.Collator('fr-BE', { sensitivity: 'base' })
 
-type AvailabilityState = {
-  key: string
-  ids: ReadonlySet<string> | null
-}
-
 export default function CataloguePage() {
-  const [catalogue, setCatalogue] = useState<CatalogueState>({
-    status: isSupabaseConfigured ? 'loading' : 'unconfigured',
-  })
-  const [attempt, setAttempt] = useState(0)
-  const [availability, setAvailability] = useState<AvailabilityState>()
-  const [availabilityAttempt, setAvailabilityAttempt] = useState(0)
+  const { catalogue, retry } = useCatalogue()
   const [resetCount, setResetCount] = useState(0)
   const [params, setParams] = useSearchParams()
   const resultTitle = useRef<HTMLHeadingElement>(null)
 
   const start = params.get('retrait') ?? ''
   const end = params.get('retour') ?? ''
-  const period = readRentalPeriod(start, end)
-  const startAt = period.status === 'valid' ? period.startAt : null
-  const endAt = period.status === 'valid' ? period.endAt : null
-  const periodKey = startAt && endAt ? `${startAt}/${endAt}/${availabilityAttempt}` : null
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-
-    const request = new AbortController()
-    fetchCatalogue(request.signal).then(
-      (categories) => {
-        if (!request.signal.aborted) setCatalogue({ status: 'loaded', categories })
-      },
-      () => {
-        if (!request.signal.aborted) setCatalogue({ status: 'error' })
-      },
-    )
-    return () => request.abort()
-  }, [attempt])
-
-  useEffect(() => {
-    if (!isSupabaseConfigured || !startAt || !endAt || !periodKey) return
-
-    const request = new AbortController()
-    fetchAvailableProductIds(startAt, endAt, request.signal).then(
-      (ids) => {
-        if (!request.signal.aborted) setAvailability({ key: periodKey, ids })
-      },
-      () => {
-        if (!request.signal.aborted) setAvailability({ key: periodKey, ids: null })
-      },
-    )
-    return () => request.abort()
-  }, [startAt, endAt, periodKey])
-
+  const { period, stock, checkingAvailability, retryStock } = useCatalogueStock(start, end)
   const categories = catalogue.status === 'loaded' ? catalogue.categories : []
   const selected = params.getAll('categorie').filter((id) => categories.some((category) => category.id === id))
   const ages = params.getAll('age').filter((id) => ageRanges.some((range) => range.id === id))
   const categoryNames = new Map(categories.map(({ id, name }) => [id, name]))
   const allProducts = categories.flatMap((category) => category.products)
   const descending = params.get('tri') === 'za'
-  const periodResult = periodKey && availability?.key === periodKey ? availability : undefined
-  const checkingAvailability = Boolean(periodKey && !periodResult)
+  const availableIds = stock ? new Set([...stock].filter(([, units]) => units > 0).map(([id]) => id)) : null
   const products = filterCatalogue(allProducts, {
     categories: selected,
     ages,
     query: params.get('q') ?? '',
-    availableIds: periodResult?.ids ?? null,
+    availableIds,
   })
     .sort((a, b) => (descending ? -1 : 1) * nameOrder.compare(a.name, b.name) || a.id.localeCompare(b.id))
   const pageCount = Math.max(1, Math.ceil(products.length / itemsPerPage))
@@ -124,7 +72,7 @@ export default function CataloguePage() {
         next.delete('retour')
       }
     })
-    setAvailabilityAttempt((previous) => previous + 1)
+    retryStock()
     resultTitle.current?.focus()
   }
 
@@ -140,11 +88,6 @@ export default function CataloguePage() {
     else next.set('page', String(number))
     setParams(next)
     resultTitle.current?.focus()
-  }
-
-  function retry() {
-    setCatalogue({ status: 'loading' })
-    setAttempt((previous) => previous + 1)
   }
 
   return (
@@ -197,16 +140,16 @@ export default function CataloguePage() {
             />
             <div className="catalogue-results">
               {period.status === 'invalid' && <p className="catalogue-status" role="alert">{period.message} Le filtre de période est inactif.</p>}
-              {periodResult?.ids === null && (
+              {stock === null && (
                 <div className="catalogue-status">
                   <p role="alert">La disponibilité est impossible à vérifier. Les résultats s’affichent sans le filtre de période.</p>
-                  <button type="button" onClick={() => setAvailabilityAttempt((previous) => previous + 1)}>Réessayer</button>
+                  <button type="button" onClick={retryStock}>Réessayer</button>
                 </div>
               )}
               {checkingAvailability ? (
                 <p className="catalogue-status" role="status">Recherche pour la période choisie…</p>
               ) : visibleProducts.length ? (
-                <ProductGrid products={visibleProducts} categoryNames={categoryNames} catalogueSearch={params.toString()} />
+                <ProductGrid products={visibleProducts} stock={stock} categoryNames={categoryNames} catalogueSearch={params.toString()} />
               ) : (
                 <p className="catalogue-status">{allProducts.length ? 'Aucun article ne correspond à vos critères.' : 'Le catalogue ne contient aucun article pour le moment.'}</p>
               )}

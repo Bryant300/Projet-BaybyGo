@@ -1,15 +1,22 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { readRentalPeriod } from "../../catalogue/rentalPeriod";
 import "./ReservationActions.css";
+
+/** Instants ISO calculés depuis l'heure de Bruxelles saisie par la famille. */
 export interface UpdatedDatesPayload {
-  pickupDate: string; // format YYYY-MM-DD
-  returnDate: string; // format YYYY-MM-DD
+  pickupDate: string;
+  returnDate: string;
 }
+
+const euro = new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR" });
 
 interface EditReservationDatesModalProps {
   isOpen: boolean;
   reference: string;
   initialPickupDate: string;
   initialReturnDate: string;
+  /** Somme des tarifs journaliers des articles, pour l'estimation affichée. */
+  dailyRateTotal: number;
   onClose: () => void;
   onSave: (dates: UpdatedDatesPayload) => Promise<void> | void;
 }
@@ -19,43 +26,39 @@ export function EditReservationDatesModal({
   reference,
   initialPickupDate,
   initialReturnDate,
+  dailyRateTotal,
   onClose,
   onSave,
 }: EditReservationDatesModalProps) {
+  // Le parent monte la modale à chaque ouverture : l’état initial suffit, sans effet de réinitialisation.
   const [pickupDate, setPickupDate] = useState(initialPickupDate);
   const [returnDate, setReturnDate] = useState(initialReturnDate);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setPickupDate(initialPickupDate);
-    setReturnDate(initialReturnDate);
-    setError(null);
-  }, [initialPickupDate, initialReturnDate, isOpen]);
-
   if (!isOpen) return null;
+
+  const period = readRentalPeriod(pickupDate, returnDate);
+  const estimatedDays = period.status === "valid"
+    ? Math.ceil((Date.parse(period.endAt) - Date.parse(period.startAt)) / 86_400_000)
+    : 0;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    if (!pickupDate || !returnDate) {
+    if (period.status !== "valid") {
       setError(
-        "Veuillez renseigner une date de retrait et une date de retour.",
-      );
-      return;
-    }
-
-    if (returnDate < pickupDate) {
-      setError(
-        "La date de retour doit être postérieure ou égale à la date de retrait.",
+        period.status === "none"
+          ? "Veuillez renseigner une date de retrait et une date de retour."
+          : period.message,
       );
       return;
     }
 
     setIsSubmitting(true);
     try {
-      await onSave({ pickupDate, returnDate });
+      await onSave({ pickupDate: period.startAt, returnDate: period.endAt });
       onClose();
     } catch (err) {
       setError(
@@ -69,14 +72,15 @@ export function EditReservationDatesModal({
   }
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true">
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-dates-title">
       <div className="modal-card">
-        <h3>Modifier les dates — {reference}</h3>
+        <h3 id="edit-dates-title">Modifier les dates — {reference}</h3>
+        <p>Heures de Bruxelles. La disponibilité est revérifiée par l’agence au moment de l’enregistrement.</p>
         <form onSubmit={handleSubmit}>
           <label htmlFor="edit-pickup-date">Nouvelle date de retrait</label>
           <input
             id="edit-pickup-date"
-            type="date"
+            type="datetime-local"
             value={pickupDate}
             onChange={(e) => setPickupDate(e.target.value)}
             disabled={isSubmitting}
@@ -85,14 +89,21 @@ export function EditReservationDatesModal({
           <label htmlFor="edit-return-date">Nouvelle date de retour</label>
           <input
             id="edit-return-date"
-            type="date"
+            type="datetime-local"
             value={returnDate}
             min={pickupDate || undefined}
             onChange={(e) => setReturnDate(e.target.value)}
             disabled={isSubmitting}
           />
 
-          {error && <p className="form-error">{error}</p>}
+          {estimatedDays > 0 && (
+            <p className="reservation-actions__note">
+              Nouvelle durée : <strong>{estimatedDays} jour{estimatedDays > 1 ? "s" : ""}</strong>, soit environ{" "}
+              <strong>{euro.format(estimatedDays * dailyRateTotal)}</strong> hors caution. Le montant final est calculé par le serveur.
+            </p>
+          )}
+
+          {error && <p className="form-error" role="alert">{error}</p>}
 
           <div className="modal-actions">
             <button

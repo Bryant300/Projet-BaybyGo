@@ -1,5 +1,6 @@
 // AGENCE02 : calendrier du mois (retraits, retours et niveau d'occupation de chaque jour)
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   cleJour,
   lireMouvements,
@@ -150,7 +151,7 @@ export default function CalendrierMois() {
         </p>
       )}
       <p className="calendrier__aide">
-        Cliquez sur un jour pour y ajouter une note (poubelles, rappel…).
+        Choisissez un jour pour consulter les créneaux ou gérer ses notes.
       </p>
 
       <div className="calendrier__grille">
@@ -234,6 +235,11 @@ export default function CalendrierMois() {
         </p>
       )}
 
+      {jourOuvert && (
+        <Link className="tdb__bouton" to={`/admin/reservations?jour=${jourOuvert}`}>
+          Voir les départs et retours du {new Date(jourOuvert + "T12:00").toLocaleDateString("fr-BE")}
+        </Link>
+      )}
       {jourOuvert && (
         <NotesDuJour
           key={jourOuvert}

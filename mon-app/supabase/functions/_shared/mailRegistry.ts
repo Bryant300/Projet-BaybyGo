@@ -22,7 +22,7 @@ function isServiceRoleJwt(key: string) {
   }
 }
 
-function registryHeaders(env: ReadEnvironment): Headers | null {
+export function registryHeaders(env: ReadEnvironment): Headers | null {
   let namedKey: unknown
   try {
     const keys: unknown = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}')
@@ -45,7 +45,7 @@ function registryHeaders(env: ReadEnvironment): Headers | null {
   return headers
 }
 
-function registryUrl(env: ReadEnvironment) {
+export function registryUrl(env: ReadEnvironment) {
   try {
     const url = new URL(env('SUPABASE_URL') ?? '')
     const local = ['127.0.0.1', 'localhost', '[::1]', 'kong'].includes(url.hostname)

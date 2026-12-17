@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { readRentalPeriod } from "../../catalogue/rentalPeriod";
+import { readRentalPeriod, toBrusselsInput } from "../../catalogue/rentalPeriod";
 import { fetchProductAvailability } from "../../catalogue/services/catalogueService";
 import AvailabilityStatus from "./AvailabilityStatus";
 import { useAuth } from "../../auth/useAuth";
@@ -34,7 +34,10 @@ function lirePeriode(catalogueSearch: unknown, params: URLSearchParams) {
 function ProductAvailability({ productId }: ProductAvailabilityProps) {
   const { state } = useLocation();
   const [params, setParams] = useSearchParams();
+  // Le calendrier grise les dates passées ; la validation de readRentalPeriod reste la référence.
+  const [now] = useState(() => toBrusselsInput(new Date()));
   const [erreurSaisie, setErreurSaisie] = useState("");
+  const [datesModifiees, setDatesModifiees] = useState(false);
   const [reservationFaite, setReservationFaite] = useState<string | null>(null);
   const [actualisation, setActualisation] = useState(0);
   const [resultat, setResultat] = useState<Resultat>();
@@ -58,6 +61,11 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
     }
 
     setErreurSaisie("");
+    setDatesModifiees(false);
+    if (nouveauRetrait === retrait && nouveauRetour === retour) {
+      setResultat(undefined);
+      setActualisation((n) => n + 1);
+    }
     const suivant = new URLSearchParams(params);
     suivant.set("retrait", nouveauRetrait);
     suivant.set("retour", nouveauRetour);
@@ -97,7 +105,11 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
 
   return (
     <div className="product-availability">
-      <form key={`${retrait}/${retour}`} noValidate onSubmit={appliquerPeriode}>
+      <form key={`${retrait}/${retour}`} noValidate onSubmit={appliquerPeriode}
+        onChange={() => {
+          setDatesModifiees(true);
+          setErreurSaisie("");
+        }}>
         <fieldset>
           <legend>Vérifier la disponibilité</legend>
           <p className="product-availability__hint">Heure de Belgique</p>
@@ -107,6 +119,7 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
               <input
                 name="retrait"
                 type="datetime-local"
+                min={now}
                 defaultValue={retrait}
               />
             </label>
@@ -115,6 +128,7 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
               <input
                 name="retour"
                 type="datetime-local"
+                min={now}
                 defaultValue={retour}
               />
             </label>
@@ -129,17 +143,17 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
           )}
         </fieldset>
       </form>
-      <AvailabilityStatus
+      {datesModifiees ? <p role="status">Vérifiez les nouvelles dates pour actualiser le stock et le montant.</p> : <AvailabilityStatus
         quantiteDisponible={resultatCourant?.quantite ?? null}
         chargement={cle !== null && !resultatCourant}
         erreur={erreurPeriode || (resultatCourant?.erreur ?? "")}
-      />
-      {startAt &&
+      />}
+      {!datesModifiees && startAt &&
         endAt &&
         ((resultatCourant?.quantite ?? 0) > 0 || reservationFaite === cle) &&
         (session ? (
           <ReservationForm
-            key={cle}
+            key={`${session.user.id}/${cle}`}
             productId={productId}
             startAt={startAt}
             endAt={endAt}

@@ -1,8 +1,7 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import logo from '../../assets/images/logo-header.svg'
 import mobileLogo from '../../assets/images/logo-mobile.svg'
-import awning from '../../assets/images/header-frise.svg'
 import accountIcon from '../../assets/icons/compte.svg'
 import mobileAccountIcon from '../../assets/icons/compte-mobile.svg'
 import basketIcon from '../../assets/icons/panier.svg'
@@ -20,8 +19,14 @@ function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <ul className="public-header__links">
       <li><NavLink to={publicPaths.accueil} end onClick={onNavigate}>Accueil</NavLink></li>
-      <li><NavLink to={publicPaths.catalogue} onClick={onNavigate}>Catégories</NavLink></li>
+      <li><NavLink to={publicPaths.catalogue} onClick={onNavigate}>Catalogue</NavLink></li>
       <li><NavLink to={publicPaths.securite} onClick={onNavigate}>Hygiène &amp; Sécurité</NavLink></li>
+      {onNavigate && (
+        <>
+          <li><NavLink to={publicPaths.fonctionnement} onClick={onNavigate}>Comment ça marche</NavLink></li>
+          <li><NavLink to={publicPaths.faq} onClick={onNavigate}>FAQ</NavLink></li>
+        </>
+      )}
       <li><a href="#contact" onClick={onNavigate}>Contacter</a></li>
     </ul>
   )
@@ -31,6 +36,28 @@ export default function Header({ search, account }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuId = useId()
   const menuButton = useRef<HTMLButtonElement>(null)
+
+  const mobileNav = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const desktop = window.matchMedia('(min-width: 1100px)')
+    function closeOutside(event: Event) {
+      const target = event.target
+      if (target instanceof Node && !mobileNav.current?.contains(target) && !menuButton.current?.contains(target)) {
+        closeMenu()
+      }
+    }
+
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    desktop.addEventListener('change', closeMenu)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+      desktop.removeEventListener('change', closeMenu)
+    }
+  }, [menuOpen])
 
   function closeMenu() {
     setMenuOpen(false)
@@ -45,7 +72,7 @@ export default function Header({ search, account }: HeaderProps) {
 
   return (
     <header className="public-header" onKeyDown={handleMenuKey}>
-      <img className="public-header__awning" src={awning} alt="" />
+      <span className="public-header__awning" aria-hidden="true" />
       <div className="public-header__bar">
         <div className="public-header__row">
           <Link className="public-header__brand" to={publicPaths.accueil} onClick={closeMenu}>
@@ -61,7 +88,7 @@ export default function Header({ search, account }: HeaderProps) {
             {search ?? (
               <div className="public-header__search-preview">
                 <img src={searchIcon} alt="" />
-                <input type="search" aria-label="Rechercher dans le catalogue" placeholder="Search" disabled />
+                <input type="search" aria-label="Rechercher dans le catalogue" placeholder="Rechercher" disabled />
               </div>
             )}
           </div>
@@ -74,7 +101,7 @@ export default function Header({ search, account }: HeaderProps) {
               </picture>
             </Link>
             )}
-            <Link className="public-header__action" to={publicPaths.panier} aria-label="Panier de réservation" onClick={closeMenu}>
+            <Link className="public-header__action" to={publicPaths.compte} aria-label="Mes réservations" onClick={closeMenu}>
               <picture>
                 <source media="(max-width: 1099px)" srcSet={mobileBasketIcon} />
                 <img src={basketIcon} alt="" />
@@ -89,11 +116,19 @@ export default function Header({ search, account }: HeaderProps) {
               aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
               onClick={() => setMenuOpen(!menuOpen)}
             >
-              <img src={menuIcon} alt="" />
+              {menuOpen ? <span aria-hidden="true">×</span> : <img src={menuIcon} alt="" />}
             </button>
           </div>
         </div>
-        <nav className="public-header__mobile-nav" id={menuId} aria-label="Navigation principale" hidden={!menuOpen}>
+        <nav
+          ref={mobileNav}
+          className="public-header__mobile-nav"
+          id={menuId}
+          aria-label="Navigation principale"
+          hidden={!menuOpen}
+          onSubmit={closeMenu}
+        >
+          {search}
           <NavigationLinks onNavigate={closeMenu} />
         </nav>
       </div>

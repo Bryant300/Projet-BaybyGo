@@ -9,7 +9,7 @@ export const faqData = [
     id: "dates-location",
     question: "Comment choisir mes dates de location ?",
     reponse:
-      "Sélectionnez une date de retrait à partir d’aujourd’hui, puis une date de retour après la date de retrait. La disponibilité du matériel dépend de la période choisie.",
+      "Sélectionnez une date de retrait dans le futur, puis une date de retour après le retrait, en heure belge. La disponibilité du matériel dépend de la période choisie.",
   },
   {
     id: "catalogue",
@@ -37,21 +37,39 @@ export const faqData = [
   },
   {
     id: "hygiene",
-    question: "Comment les équipements sont-ils nettoyés ?",
+    question: "Comment garantissez-vous la propreté du matériel ?",
     reponse:
-      "Consultez notre page Hygiène & Sécurité pour découvrir les procédures de nettoyage et de contrôle de nos équipements.",
+      "Le matériel est contrôlé et désinfecté à la vapeur avant le retrait en agence. Notre page Hygiène et sécurité détaille les étapes.",
   },
   {
     id: "annulation",
     question: "Puis-je annuler ma réservation ?",
     reponse:
-      "Pour toute demande d'annulation, contactez l'équipe BabyGo afin de connaître les modalités applicables.",
+      "Ouvrez le détail de votre réservation dans votre espace famille pour consulter les actions disponibles. Si vous avez besoin d’aide, contactez l’agence.",
   },
   {
     id: "dommages",
     question: "Que faire si un équipement est endommagé ?",
     reponse:
       "En cas de dommage, cessez d'utiliser l'équipement et contactez BabyGo pour signaler le problème.",
+  },
+  {
+    id: "retrait",
+    question: "Pourquoi le retrait et le retour se font-ils uniquement en agence ?",
+    reponse:
+      "Le retrait à la boutique d’Ixelles permet de récupérer un matériel contrôlé et prêt à l’emploi. Rapportez-le avec ses accessoires à la même adresse.",
+  },
+  {
+    id: "retard",
+    question: "Que se passe-t-il si le matériel est rendu avec un peu de retard ?",
+    reponse:
+      "Prévenez l’agence dès que possible si vous pensez rendre le matériel après l’heure prévue. L’équipe vous indiquera les possibilités de prolongation et les conditions applicables.",
+  },
+  {
+    id: "caution",
+    question: "Une caution est-elle nécessaire lors du retrait ?",
+    reponse:
+      "Une caution annuelle de 300 € couvre la perte ou la détérioration du matériel. Consultez les conditions avant de confirmer votre réservation.",
   },
   {
     id: "paiement",

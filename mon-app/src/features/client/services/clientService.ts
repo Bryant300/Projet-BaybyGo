@@ -133,6 +133,8 @@ export interface ReservationDetail {
   returnAt: Date
   subtotal: number
   discountAmount: number
+  taxAmount: number
+  pendingExtension: { newReturnAt: Date; additionalDays: number; additionalAmount: number } | null
   totalPrice: number
   articles: ReservationDetailArticle[]
   /** Dernier paiement de la location (null s'il n'y en a pas encore). */
@@ -150,6 +152,7 @@ interface ReservationDetailRow {
   return_at: string
   subtotal: number | string
   discount_amount: number | string
+  tax_amount: number | string
   total_price: number | string
   items: {
     product_name: string
@@ -181,6 +184,14 @@ export async function getMyReservation(reservationId: string): Promise<Reservati
   if (!data) return null
 
   const row = data as ReservationDetailRow
+  const { data: extension, error: extensionError } = await client
+    .from('rental_extensions')
+    .select('new_return_at,additional_days,additional_amount')
+    .eq('reservation_id', row.id)
+    .eq('status', 'pending')
+    .maybeSingle()
+  if (extensionError) throw new Error('Impossible de vérifier les demandes de prolongation. Veuillez réessayer.')
+
   return {
     id: row.id,
     reference: row.reference,
@@ -189,6 +200,12 @@ export async function getMyReservation(reservationId: string): Promise<Reservati
     returnAt: new Date(row.return_at),
     subtotal: Number(row.subtotal),
     discountAmount: Number(row.discount_amount),
+    taxAmount: Number(row.tax_amount),
+    pendingExtension: extension ? {
+      newReturnAt: new Date(extension.new_return_at),
+      additionalDays: extension.additional_days,
+      additionalAmount: Number(extension.additional_amount),
+    } : null,
     totalPrice: Number(row.total_price),
     articles: row.items.map((item) => ({
       productName: item.product_name,

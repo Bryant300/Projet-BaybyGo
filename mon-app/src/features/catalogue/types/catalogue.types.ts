@@ -13,6 +13,7 @@ export interface CatalogueProduct {
   description: string | null
   minAgeMonths: number | null
   maxAgeMonths: number | null
+  pricePerDay: number | null
   image: CatalogueImage | null
 }
 
@@ -37,6 +38,7 @@ export interface ProductDetails {
   dimensions: string | null
   min_age_months: number | null
   max_age_months: number | null
+  price_per_day: number | null
   min_weight_kg: number | null
   max_weight_kg: number | null
   safety_standards: string | null

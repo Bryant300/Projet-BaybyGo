@@ -23,6 +23,32 @@
     font-size: 13px;
 }
 
+.reservation-form__quote {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--public-cream);
+    color: var(--public-green);
+}
+
+.reservation-form__quote button {
+    border: 0;
+    padding: 4px 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.reservation-form__deposit {
+    color: var(--catalogue-muted);
+    font-size: 14px;
+}
+
+.reservation-form__field input,
 .reservation-form__field select,
 .reservation-form__field textarea {
     width: 100%;
@@ -75,6 +101,7 @@
 }
 
 .reservation-form__submit:focus-visible,
+.reservation-form__field input:focus-visible,
 .reservation-form__field select:focus-visible,
 .reservation-form__field textarea:focus-visible,
 .reservation-form__terms input:focus-visible {
@@ -100,4 +127,10 @@
 .reservation-form--done a {
     color: var(--public-green);
     font-weight: 700;
+}
+
+.reservation-form__hint {
+    color: var(--catalogue-muted);
+    font-size: 13px;
+    margin: 0;
 }

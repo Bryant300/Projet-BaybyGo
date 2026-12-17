@@ -1,5 +1,6 @@
 // SUIVI01 : l'agence consulte ses clients et l'historique de leurs locations
 import { Fragment, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import "../../stock/components/GestionStock.css";
 import "./GestionClients.css";
 import NavigationAdmin from "../../admin/components/NavigationAdmin";
@@ -108,7 +109,9 @@ export default function GestionClients() {
             {toutes.map((l) => (
               <li key={l.id}>
                 <div className="clients__ligne">
-                  <b>{l.reference}</b>
+                  <Link to={`/admin/reservations?ref=${encodeURIComponent(l.reference)}`}>
+                    {l.reference}
+                  </Link>
                   <span>
                     {date(l.pickup_at)} → {date(l.return_at)}
                   </span>

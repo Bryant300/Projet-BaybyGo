@@ -10,7 +10,7 @@
     margin: 0 auto;
 }
 
-.faq h2 {
+.faq h1 {
     color: var(--public-green, #154539);
     font-size: 32px;
     font-weight: 700;
@@ -25,8 +25,8 @@
 }
 
 .faq details {
-    border: none;
-    border-radius: 2px;
+    border: 1px solid var(--public-border);
+    border-radius: 12px;
     background: #ffffff;
 }
 
@@ -78,7 +78,7 @@
         padding: 40px 20px;
     }
 
-    .faq h2 {
+    .faq h1 {
         font-size: 28px;
     }
 

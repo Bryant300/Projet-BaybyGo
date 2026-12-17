@@ -16,7 +16,7 @@ function FaqList({ questions }: FaqListProps) {
   return (
     <section className="faq" aria-labelledby={titreId}>
       <div className="faq-container">
-        <h2 id={titreId}>Questions fréquentes</h2>
+        <h1 id={titreId}>Questions fréquentes</h1>
 
         <div className="faq-questions">
           {questions.map((item) => (

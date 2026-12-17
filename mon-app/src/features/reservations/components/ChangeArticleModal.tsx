@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import "./ReservationActions.css";
 
 export interface ChangeableArticleOption {
@@ -59,10 +59,9 @@ export function ChangeArticleModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const hoursUntilPickup = useMemo(() => {
-    const diffMs = pickupAt.getTime() - Date.now();
-    return diffMs / (1000 * 60 * 60);
-  }, [pickupAt]);
+  // Monté à chaque ouverture : l'heure de référence est figée à l'ouverture de la modale.
+  const [openedAt] = useState(() => Date.now());
+  const hoursUntilPickup = (pickupAt.getTime() - openedAt) / (1000 * 60 * 60);
 
   const isWithinAllowedWindow = hoursUntilPickup >= minHoursBeforePickup;
 
@@ -74,23 +73,10 @@ export function ChangeArticleModal({
     [availableReplacements, selectedOldSlug],
   );
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const firstOld = currentArticles[0]?.productSlug ?? "";
-    setSelectedOldSlug(firstOld);
-    const firstReplacement = availableReplacements.find(
-      (item) => item.productSlug !== firstOld,
-    );
-    setSelectedNewId(firstReplacement?.productId ?? "");
-    setReason("");
-    setError(null);
-  }, [isOpen, currentArticles, availableReplacements]);
-
-  useEffect(() => {
-    if (!filteredReplacements.some((item) => item.productId === selectedNewId)) {
-      setSelectedNewId(filteredReplacements[0]?.productId ?? "");
-    }
-  }, [filteredReplacements, selectedNewId]);
+  // Si le choix courant n'est plus proposé, le premier remplacement disponible est retenu.
+  const newId = filteredReplacements.some((item) => item.productId === selectedNewId)
+    ? selectedNewId
+    : filteredReplacements[0]?.productId ?? "";
 
   if (!isOpen) return null;
 
@@ -98,7 +84,7 @@ export function ChangeArticleModal({
     (item) => item.productSlug === selectedOldSlug,
   );
   const selectedNewArticle = filteredReplacements.find(
-    (item) => item.productId === selectedNewId,
+    (item) => item.productId === newId,
   );
 
   const priceDifference =
@@ -198,7 +184,7 @@ export function ChangeArticleModal({
           </label>
           <select
             id="change-new-article"
-            value={selectedNewId}
+            value={newId}
             onChange={(e) => setSelectedNewId(e.target.value)}
             disabled={
               isSubmitting ||
@@ -247,7 +233,7 @@ export function ChangeArticleModal({
             disabled={isSubmitting || !isWithinAllowedWindow}
           />
 
-          {error && <p className="form-error">{error}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
 
           <div className="modal-actions">
             <button
