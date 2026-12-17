@@ -1,5 +1,40 @@
 import { getSupabaseClient } from "../../../lib/supabase";
 
+// Types RESA05 (modification / annulation côté client)
+export type ReservationStatus = "confirmed" | "cancelled" | "modified";
+
+export interface ReservationItem {
+  id: string;
+  name: string;
+  image?: string;
+  pricePerDay: number;
+  quantity: number;
+  sanitized?: boolean;
+}
+
+export interface Reservation {
+  id: string;
+  reference: string;
+  status: ReservationStatus;
+  pickupDate: string; // ex. "2026-12-05"
+  pickupWindow: string; // ex. "10h00 – 18h30"
+  returnDate: string; // ex. "2026-12-12"
+  returnWindow: string; // ex. "avant 18h30"
+  pickupLocation: string; // ex. "Boutique & Atelier Ixelles, Rue du Page 42, 1050 Bruxelles"
+  items: ReservationItem[];
+  depositAmount: number;
+  paymentMethod?: string;
+  cancellationReason?: string;
+}
+
+export interface UpdateReservationInput {
+  pickupDate: string;
+  returnDate: string;
+  pickupWindow?: string;
+  returnWindow?: string;
+}
+
+// Création de réservation (Supabase)
 export type BookingRequest = {
   startAt: string;
   endAt: string;
@@ -57,7 +92,10 @@ export async function createBooking(
     p_start_at: request.startAt,
     p_end_at: request.endAt,
     // Un identifiant par exemplaire demandé.
-    p_product_ids: Array.from({ length: request.quantity }, () => request.productId),
+    p_product_ids: Array.from(
+      { length: request.quantity },
+      () => request.productId,
+    ),
     p_terms_accepted: request.termsAccepted,
     p_customer_notes: request.customerNotes.trim() || null,
   });

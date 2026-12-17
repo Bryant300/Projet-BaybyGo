@@ -1,0 +1,190 @@
+/* Actions & modales RESA05 — identité visuelle BabyGo */
+
+.reservation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.reservation-actions__note {
+    width: 100%;
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: #5c6b60;
+}
+
+/* Badges de statut */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.status-badge--confirmed {
+    background-color: #e4efe6;
+    color: #1b4332;
+}
+
+.status-badge--modified {
+    background-color: #fdf3e7;
+    color: #8a4b08;
+}
+
+.status-badge--cancelled {
+    background-color: #fdecec;
+    color: #9b1c1c;
+}
+
+/* Boutons */
+.btn-primary,
+.btn-secondary,
+.btn-danger,
+.btn-danger-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.15rem;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn-primary {
+    background-color: #163a2d;
+    color: #ffffff;
+    border: 1px solid #163a2d;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: #1f4f3e;
+    border-color: #1f4f3e;
+}
+
+.btn-secondary {
+    background-color: #f7f5ef;
+    color: #1b2e26;
+    border: 1px solid #d7ded7;
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background-color: #ece8de;
+}
+
+.btn-danger-outline {
+    background-color: #ffffff;
+    color: #9b1c1c;
+    border: 1px solid #e5b8b8;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+    background-color: #fdf2f2;
+    border-color: #d48c8c;
+}
+
+.btn-danger {
+    background-color: #b42318;
+    color: #ffffff;
+    border: 1px solid #b42318;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background-color: #911b12;
+    border-color: #911b12;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Modales centrées par-dessus la page */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(20, 33, 27, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: #ffffff;
+    border: 1px solid #e3e8e2;
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 20px 45px rgba(15, 28, 22, 0.18);
+}
+
+.modal-card h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    color: #163a2d;
+}
+
+.modal-card p {
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    color: #4a5950;
+}
+
+.modal-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.modal-card label {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #1b2e26;
+    margin-top: 0.25rem;
+}
+
+.modal-card input[type="date"],
+.modal-card textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid #cdd6ce;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: #1b2e26;
+    background-color: #fbfaf7;
+}
+
+.modal-card input[type="date"]:focus,
+.modal-card textarea:focus {
+    outline: none;
+    border-color: #163a2d;
+    background-color: #ffffff;
+}
+
+.form-error {
+    margin: 0.25rem 0 0;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: #b42318;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+}
