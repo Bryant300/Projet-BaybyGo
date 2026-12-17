@@ -9,3 +9,8 @@ sql_paths = ["./seed.sql"]
 
 [functions.send-email]
 verify_jwt = false
+
+# COM01/COM02 : le JWT famille est vérifié par la fonction (Auth + get_my_reservation),
+# le planificateur est authentifié par x-mailer-token.
+[functions.reservation-emails]
+verify_jwt = false

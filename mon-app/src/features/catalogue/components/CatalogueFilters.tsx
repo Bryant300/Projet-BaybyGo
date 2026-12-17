@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { ageRanges } from '../catalogueCriteria'
-import { readRentalPeriod } from '../rentalPeriod'
+import { readRentalPeriod, toBrusselsInput } from '../rentalPeriod'
 import type { CatalogueCategory } from '../types/catalogue.types'
 
 interface CatalogueFiltersProps {
@@ -21,6 +21,8 @@ export default function CatalogueFilters({
 }: CatalogueFiltersProps) {
   const [dateError, setDateError] = useState('')
   const [expanded, setExpanded] = useState(false)
+  // Le calendrier grise les dates passées ; la validation de readRentalPeriod reste la référence.
+  const [now] = useState(() => toBrusselsInput(new Date()))
   const formId = useId()
   const hintId = useId()
   const dateErrorId = useId()
@@ -52,11 +54,11 @@ export default function CatalogueFilters({
           <p id={hintId}>Heure de Belgique</p>
           <label className="catalogue-filters__date">
             Date et heure de retrait
-            <input name="pickup" type="datetime-local" defaultValue={start} aria-describedby={dateError ? dateErrorId : hintId} aria-invalid={Boolean(dateError)} />
+            <input name="pickup" type="datetime-local" min={now} defaultValue={start} aria-describedby={dateError ? dateErrorId : hintId} aria-invalid={Boolean(dateError)} />
           </label>
           <label className="catalogue-filters__date">
             Date et heure de retour
-            <input name="dropoff" type="datetime-local" defaultValue={end} aria-describedby={dateError ? dateErrorId : hintId} aria-invalid={Boolean(dateError)} />
+            <input name="dropoff" type="datetime-local" min={now} defaultValue={end} aria-describedby={dateError ? dateErrorId : hintId} aria-invalid={Boolean(dateError)} />
           </label>
           {dateError && <p id={dateErrorId} role="alert">{dateError}</p>}
         </fieldset>

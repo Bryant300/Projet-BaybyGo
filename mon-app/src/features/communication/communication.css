@@ -1,0 +1,22 @@
+.communications {
+  width: min(46rem, 92%);
+  margin: 2rem auto 4rem;
+  overflow-wrap: anywhere;
+  color: #154539;
+}
+.communications :is(form, label, ol) { display: grid; gap: .75rem; margin-block: 1rem; padding: 0; }
+.communications :is(li, article) { background: #faf8f5; padding: 1rem; border-radius: 1rem; list-style: none; }
+.communications p { white-space: pre-wrap; }
+.communications :is(input, select, textarea, button) {
+  font: inherit;
+  color: inherit;
+  padding: .8rem;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #58776d;
+  border-radius: .75rem;
+}
+.communications textarea { min-height: 7rem; resize: vertical; }
+.communications button { background: #154539; color: white; cursor: pointer; justify-self: start; }
+.communications button:disabled { opacity: .65; cursor: default; }
+.communications [role=alert] { color: #932822; }

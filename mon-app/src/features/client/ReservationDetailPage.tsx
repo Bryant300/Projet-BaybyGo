@@ -19,20 +19,13 @@ import {
   statusLabels,
   type ReservationDetail,
 } from "./services/clientService";
-import {
-  ChangeArticleModal,
-  type ChangeArticlePayload,
-  type ChangeableArticleOption,
-} from "../reservations/components/ChangeArticleModal";
-import {
-  EditReservationDatesModal,
-  type UpdatedDatesPayload,
-} from "../reservations/components/EditReservationDatesModal";
+import { ChangeArticleModal, type ChangeableArticleOption } from "../reservations/components/ChangeArticleModal";
+import { EditReservationDatesModal } from "../reservations/components/EditReservationDatesModal";
 import { ReservationActions } from "../reservations/components/ReservationActions";
-import {
-  ExtendReservationModal,
-  type ExtensionRequestPayload,
-} from "../reservations/components/ExtendReservationModal";
+import { ExtendReservationModal } from "../reservations/components/ExtendReservationModal";
+import { cancelBooking, changeArticle, editBooking, loadReplacements, requestExtension } from "../reservations/services/reservationService";
+import { toBrusselsInput } from "../catalogue/rentalPeriod";
+import BonsLocation from "../admin/components/BonsLocation";
 import { CancelReservationModal } from "../reservations/components/CancelReservationModal";
 import "./MesReservationsPage.css";
 import "./ReservationDetailPage.css";
@@ -41,37 +34,12 @@ import "./ReservationDetailPage.css";
 const ATELIER = {
   adresse: "Boutique & Atelier Ixelles, Rue du Page 42, 1050 Bruxelles",
   horaires: "10h00 – 18h30",
-  fermeture: "18h30",
 };
-// Délai minimum avant le retrait pour autoriser un changement d'article (24 ou 48h).
 const CHANGE_ARTICLE_MIN_HOURS = 48;
-
-// Exemples temporaires pour tester la modale RESA07 en attendant le catalogue Supabase.
-const MOCK_REPLACEMENT_ARTICLES: ChangeableArticleOption[] = [
-  {
-    productId: "mock-yoyo-2",
-    productSlug: "poussette-yoyo-2",
-    productName: "Poussette YOYO²",
-    unitPricePerDay: 9,
-  },
-  {
-    productId: "mock-lit-parapluie",
-    productSlug: "lit-parapluie-compact",
-    productName: "Lit parapluie compact",
-    unitPricePerDay: 5,
-  },
-  {
-    productId: "mock-siege-auto",
-    productSlug: "siege-auto-isofix",
-    productName: "Siège auto Isofix",
-    unitPricePerDay: 8,
-  },
-];
-// Formats belges : « 5 déc. 2026 » et « 28,00 € ».
 const dateFormat = new Intl.DateTimeFormat("fr-BE", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
+  timeZone: "Europe/Brussels",
+  dateStyle: "medium",
+  timeStyle: "short",
 });
 const euro = new Intl.NumberFormat("fr-BE", {
   style: "currency",
@@ -107,9 +75,6 @@ interface LoadResult {
   detail: ReservationDetail | null;
   error: string;
 }
-
-/** Convertit un objet Date au format YYYY-MM-DD pour les champs <input type="date">. */
-const toInputDate = (d: Date) => d.toISOString().slice(0, 10);
 
 // Petites icônes de la maquette (décoratives).
 const CalendarIcon = () => (
@@ -176,23 +141,25 @@ export default function ReservationDetailPage() {
 
   const [result, setResult] = useState<LoadResult | null>(null);
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
-  const [cancelledOverride, setCancelledOverride] = useState<
-    Record<string, boolean>
-  >({});
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [datesOverride, setDatesOverride] = useState<
-    Record<string, UpdatedDatesPayload>
-  >({});
   const [isExtendModalOpen, setIsExtendModalOpen] = useState(false);
-  const [extensionOverride, setExtensionOverride] = useState<
-    Record<string, ExtensionRequestPayload>
-  >({});
+  const [isChangeArticleModalOpen, setIsChangeArticleModalOpen] = useState(false);
+  const [replacements, setReplacements] = useState<ChangeableArticleOption[]>([]);
+  const [replacementError, setReplacementError] = useState("");
+  const [loadingReplacements, setLoadingReplacements] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [notice, setNotice] = useState("");
+  // Heure de référence des délais, renouvelée à chaque rechargement de la réservation.
+  const [now, setNow] = useState(() => Date.now());
 
-  const [isChangeArticleModalOpen, setIsChangeArticleModalOpen] =
-    useState(false);
-  const [articleChangeOverride, setArticleChangeOverride] = useState<
-    Record<string, ChangeArticlePayload>
-  >({});
+  function refresh(message: string) {
+    setNotice(message);
+    setResult(null);
+    setReload(previous => previous + 1);
+    setNow(Date.now());
+  }
+
+
   // Chargement de la réservation dès que l'on sait qui est connecté.
   useEffect(() => {
     if (!userId) return;
@@ -218,7 +185,7 @@ export default function ReservationDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [userId, id]);
+  }, [userId, id, reload]);
 
   const backLink = (
     <Link className="detail-page__back" to={publicPaths.compte}>
@@ -274,52 +241,33 @@ export default function ReservationDetailPage() {
     );
   }
 
-  const reservationKey = `${userId}:${id}`;
-  const activeExtension = extensionOverride[reservationKey];
+  const activeExtension = reservation.pendingExtension;
   const dailyRateTotal = reservation.articles.reduce(
     (sum, article) => sum + article.unitPricePerDay,
     0,
   );
-
-  const isCancelled =
-    cancelledOverride[reservationKey] ?? reservation.status === "cancelled";
-
-  const activeDates = datesOverride[reservationKey];
-  const displayedPickupAt = activeDates
-    ? new Date(`${activeDates.pickupDate}T12:00:00`)
-    : reservation.pickupAt;
-  const displayedReturnAt = activeDates
-    ? new Date(`${activeDates.returnDate}T12:00:00`)
-    : reservation.returnAt;
-  const msPerDay = 1000 * 60 * 60 * 24;
-  const displayedDays = activeDates
-    ? Math.max(
-        1,
-        Math.round(
-          (displayedReturnAt.getTime() - displayedPickupAt.getTime()) /
-            msPerDay,
-        ),
-      )
-    : (reservation.articles[0]?.rentalDays ?? 1);
-
-  const displayedSubtotal = activeDates
-    ? reservation.articles.reduce(
-        (sum, article) => sum + article.unitPricePerDay * displayedDays,
-        0,
-      )
-    : reservation.subtotal;
-
-  const displayedTotalPrice = Math.max(
-    0,
-    displayedSubtotal - reservation.discountAmount,
-  );
-  const displayedStatus = isCancelled ? "cancelled" : reservation.status;
-  const activeArticleChange = articleChangeOverride[reservationKey];
-  const hoursUntilPickup =
-    (displayedPickupAt.getTime() - Date.now()) / (1000 * 60 * 60);
-  const canChangeArticle =
-    !isCancelled && hoursUntilPickup >= CHANGE_ARTICLE_MIN_HOURS;
   const days = reservation.articles[0]?.rentalDays;
+  const hoursUntilPickup = (reservation.pickupAt.getTime() - now) / 3_600_000;
+  const beforePickup = hoursUntilPickup > 0 && ["confirmed", "pending"].includes(reservation.status);
+  const canExtend = reservation.returnAt.getTime() > now && ["confirmed", "in_progress"].includes(reservation.status);
+  const specialPrice = reservation.discountAmount > 0 || reservation.taxAmount > 0;
+  const canEdit = beforePickup && !activeExtension && !specialPrice;
+
+  async function showReplacements(booking: ReservationDetail) {
+    setLoadingReplacements(true);
+    setReplacementError("");
+    try {
+      const options = await loadReplacements(booking.pickupAt, booking.returnAt, new AbortController().signal);
+      setReplacements(options);
+      setIsChangeArticleModalOpen(true);
+    } catch {
+      setReplacementError("Impossible de vérifier le stock de remplacement. Veuillez réessayer.");
+    } finally {
+      setLoadingReplacements(false);
+    }
+  }
+
+
   // Nombre total d'exemplaires, et lignes regroupées (exemplaires identiques = une ligne « × 2 »).
   const articleCount = reservation.articles.length;
   const groupedArticles = groupArticles(reservation.articles);
@@ -339,9 +287,10 @@ export default function ReservationDetailPage() {
       <h1 className="detail-page__title">
         Réservation #{reservation.reference}
       </h1>
-      <span className={`client-status client-status--${displayedStatus}`}>
-        {statusLabels[displayedStatus]}
+      <span className={`client-status client-status--${reservation.status}`}>
+        {statusLabels[reservation.status]}
       </span>
+      {notice && <p role="status">{notice}</p>}
 
       <div className="detail-page__layout">
         <div className="detail-page__main">
@@ -357,14 +306,13 @@ export default function ReservationDetailPage() {
               <div className="detail-box">
                 <p className="detail-box__label">Date de retrait</p>
                 <p className="detail-box__value">
-                  {dateFormat.format(displayedPickupAt)} ({ATELIER.horaires})
+                  {dateFormat.format(reservation.pickupAt)}
                 </p>
               </div>
               <div className="detail-box">
                 <p className="detail-box__label">Date de retour</p>
                 <p className="detail-box__value">
-                  {dateFormat.format(displayedReturnAt)} (avant{" "}
-                  {ATELIER.fermeture})
+                  {dateFormat.format(reservation.returnAt)}
                 </p>
               </div>
             </div>
@@ -375,35 +323,21 @@ export default function ReservationDetailPage() {
                 <p className="detail-box__value">{ATELIER.adresse}</p>
               </div>
             </div>
-            {activeExtension && (
-              <div className="detail-box" role="status">
-                <p className="detail-box__label">
-                  Demande de prolongation (en attente)
-                </p>
+            {(beforePickup || reservation.status === "in_progress") && (
+              <div className="detail-box">
+                <p className="detail-box__label">Retrait et retour</p>
                 <p className="detail-box__value detail-box__value--small">
-                  Nouveau retour souhaité :{" "}
-                  <strong>
-                    {dateFormat.format(
-                      new Date(`${activeExtension.newReturnDate}T12:00:00`),
-                    )}
-                  </strong>{" "}
-                  (+{activeExtension.extraDays} jour
-                  {activeExtension.extraDays > 1 ? "s" : ""}, estimation{" "}
-                  {euro.format(activeExtension.estimatedExtraCost)})
+                  Présentez votre référence en agence lors du retrait. Rapportez l’équipement et ses accessoires à la même adresse à l’heure prévue.
+                  Horaires de l’atelier {ATELIER.horaires}, heure belge.
                 </p>
               </div>
             )}
-            {activeArticleChange && (
+            {activeExtension && (
               <div className="detail-box" role="status">
-                <p className="detail-box__label">
-                  Demande de changement d&apos;article (en attente)
-                </p>
+                <p className="detail-box__label">Prolongation en attente de validation</p>
                 <p className="detail-box__value detail-box__value--small">
-                  <strong>{activeArticleChange.oldProductName}</strong> →{" "}
-                  <strong>{activeArticleChange.newProductName}</strong>{" "}
-                  (différence estimée :{" "}
-                  {activeArticleChange.priceDifference > 0 ? "+" : ""}
-                  {euro.format(activeArticleChange.priceDifference)})
+                  Retour demandé le <strong>{dateFormat.format(activeExtension.newReturnAt)}</strong>.
+                  Supplément de {euro.format(activeExtension.additionalAmount)} pour {activeExtension.additionalDays} jour(s).
                 </p>
               </div>
             )}
@@ -424,10 +358,8 @@ export default function ReservationDetailPage() {
             </div>
             <ul className="detail-articles">
               {groupedArticles.map(({ article, quantity }, index) => {
-                const lineDays = activeDates
-                  ? displayedDays
-                  : article.rentalDays;
-                const lineTotal = article.unitPricePerDay * lineDays * quantity;
+                const lineDays = article.rentalDays;
+                const lineTotal = article.totalPrice * quantity;
 
                 return (
                   <li
@@ -460,9 +392,6 @@ export default function ReservationDetailPage() {
                           </span>
                         )}
                       </p>
-                      <span className="detail-article__badge">
-                        Nettoyé à la vapeur 100°C
-                      </span>
                       <p className="detail-article__price-line">
                         {quantity > 1 && `${quantity} × `}
                         {euro.format(article.unitPricePerDay)}/jour × {lineDays}{" "}
@@ -478,6 +407,7 @@ export default function ReservationDetailPage() {
               })}
             </ul>
           </section>
+          <BonsLocation reservationId={reservation.id} />
         </div>
 
         <aside className="detail-page__side">
@@ -490,14 +420,16 @@ export default function ReservationDetailPage() {
               <div>
                 <dt>
                   Sous-total
-                  {activeDates
-                    ? ` (${displayedDays} jour${displayedDays > 1 ? "s" : ""})`
-                    : days
-                      ? ` (${days} jour${days > 1 ? "s" : ""})`
-                      : ""}
+                  {days ? ` (${days} jour${days > 1 ? "s" : ""})` : ""}
                 </dt>
-                <dd>{euro.format(displayedSubtotal)}</dd>
+                <dd>{euro.format(reservation.subtotal)}</dd>
               </div>
+              {reservation.taxAmount > 0 && (
+                <div>
+                  <dt>Taxes</dt>
+                  <dd>{euro.format(reservation.taxAmount)}</dd>
+                </div>
+              )}
               {reservation.discountAmount > 0 && (
                 <div>
                   <dt>Réduction</dt>
@@ -512,9 +444,9 @@ export default function ReservationDetailPage() {
                 <dt>
                   {isPaid
                     ? `Total payé (${paymentLabel(reservation.payment?.provider ?? "")})`
-                    : "Total à payer"}
+                    : "Total à payer"}{reservation.taxAmount > 0 ? "" : " (TVA comprise)"}
                 </dt>
-                <dd>{euro.format(displayedTotalPrice)}</dd>
+                <dd>{euro.format(reservation.totalPrice)}</dd>
               </div>
             </dl>
             {deposit && (
@@ -532,79 +464,70 @@ export default function ReservationDetailPage() {
           </section>
         </aside>
 
-        {/* 5. Actions RESA05 / RESA06 */}
-        <ReservationActions
-          status={isCancelled ? "cancelled" : "confirmed"}
-          onEdit={() => setIsEditModalOpen(true)}
-          onChangeArticle={() => setIsChangeArticleModalOpen(true)}
-          canChangeArticle={canChangeArticle}
-          onExtend={() => setIsExtendModalOpen(true)}
-          hasPendingExtension={Boolean(activeExtension)}
-          onCancel={() => setIsCancelModalOpen(true)}
-        />
+        <div>
+          <ReservationActions
+            onEdit={canEdit ? () => setIsEditModalOpen(true) : undefined}
+            onChangeArticle={canEdit ? () => void showReplacements(reservation) : undefined}
+            canChangeArticle={!loadingReplacements && hoursUntilPickup >= CHANGE_ARTICLE_MIN_HOURS}
+            onExtend={canExtend && !specialPrice ? () => setIsExtendModalOpen(true) : undefined}
+            hasPendingExtension={Boolean(activeExtension)}
+            onCancel={beforePickup ? () => setIsCancelModalOpen(true) : undefined}
+          />
+          {specialPrice && (beforePickup || canExtend) && <p>Pour modifier une location avec remise ou taxe, contactez l’agence.</p>}
+          {loadingReplacements && <p role="status">Vérification du stock…</p>}
+          {replacementError && <p role="alert">{replacementError}</p>}
+        </div>
       </div>
 
       <CancelReservationModal
         isOpen={isCancelModalOpen}
         reference={`#${reservation.reference}`}
         onClose={() => setIsCancelModalOpen(false)}
-        onConfirm={async () => {
-          // À connecter à clientService / Supabase avec votre collègue.
-          // En attendant, mise à jour locale immédiate pour tester l'interface :
-          setCancelledOverride((prev) => ({ ...prev, [reservationKey]: true }));
+        onConfirm={async (reason) => {
+          await cancelBooking(id, reason);
+          refresh("Réservation annulée.");
         }}
       />
 
-      <EditReservationDatesModal
-        isOpen={isEditModalOpen}
+      {isEditModalOpen && <EditReservationDatesModal
+        isOpen
         reference={`#${reservation.reference}`}
-        initialPickupDate={toInputDate(displayedPickupAt)}
-        initialReturnDate={toInputDate(displayedReturnAt)}
+        initialPickupDate={toBrusselsInput(reservation.pickupAt)}
+        initialReturnDate={toBrusselsInput(reservation.returnAt)}
+        dailyRateTotal={dailyRateTotal}
         onClose={() => setIsEditModalOpen(false)}
         onSave={async (newDates) => {
-          // À connecter à clientService / Supabase avec votre collègue.
-          // En attendant, mise à jour locale immédiate pour tester l'interface :
-          setDatesOverride((prev) => ({ ...prev, [reservationKey]: newDates }));
+          await editBooking(id, newDates.pickupDate, newDates.returnDate);
+          refresh("Dates modifiées.");
         }}
-      />
+      />}
 
-      <ExtendReservationModal
-        isOpen={isExtendModalOpen}
+      {isExtendModalOpen && <ExtendReservationModal
+        isOpen
         reference={`#${reservation.reference}`}
-        currentReturnDate={toInputDate(displayedReturnAt)}
+        currentReturnDate={toBrusselsInput(reservation.returnAt)}
+        initialPickupAt={reservation.pickupAt}
         dailyRateTotal={dailyRateTotal}
         onClose={() => setIsExtendModalOpen(false)}
         onSubmitExtension={async (payload) => {
-          // À connecter à clientService / Supabase avec votre collègue.
-          // En attendant, mise à jour locale immédiate pour tester l'interface :
-          setExtensionOverride((prev) => ({
-            ...prev,
-            [reservationKey]: payload,
-          }));
+          await requestExtension(id, payload.newReturnDate);
+          refresh("Demande de prolongation enregistrée.");
         }}
-      />
-      <ChangeArticleModal
-        isOpen={isChangeArticleModalOpen}
+      />}
+      {isChangeArticleModalOpen && <ChangeArticleModal
+        isOpen
         reference={`#${reservation.reference}`}
-        pickupAt={displayedPickupAt}
-        rentalDays={displayedDays}
+        pickupAt={reservation.pickupAt}
+        rentalDays={days ?? 1}
         minHoursBeforePickup={CHANGE_ARTICLE_MIN_HOURS}
-        currentArticles={groupedArticles.map(({ article }) => ({
-          productSlug: article.productSlug,
-          productName: article.productName,
-          unitPricePerDay: article.unitPricePerDay,
-        }))}
-        availableReplacements={MOCK_REPLACEMENT_ARTICLES}
+        currentArticles={groupedArticles.map(({ article }) => article)}
+        availableReplacements={replacements}
         onClose={() => setIsChangeArticleModalOpen(false)}
         onSubmitChange={async (payload) => {
-          // À connecter à clientService / Supabase avec votre collègue.
-          // En attendant, mise à jour locale immédiate pour tester l'interface :
-          setArticleChangeOverride((prev) => ({
-            ...prev,
-            [reservationKey]: payload,
-          }));
+          await changeArticle(id, payload);
+          refresh("Article remplacé.");
         }}
-      />
+      />}
     </div>
   );
 }

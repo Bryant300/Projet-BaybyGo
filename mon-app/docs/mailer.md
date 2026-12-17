@@ -44,6 +44,9 @@ La passerelle a `verify_jwt = false` sur cette seule fonction. L’Edge Function
 | `reservation-confirmed` | `reference`, `pickupLabel`, `returnLabel` |
 | `reservation-cancelled` | `reference` |
 | `return-reminder` | `reference`, `returnLabel` |
+| `pickup-reminder` | `reference`, `pickupLabel` |
+| `extension-approved` | `reference`, `returnLabel` |
+| `extension-rejected` | `reference` |
 | `payment-confirmed` | `reference`, `amountLabel` |
 
 Les libellés de date et de montant sont des chaînes préparées par la fonction métier dans la langue et le fuseau attendus. Les valeurs sont échappées dans le HTML et conservées dans la version texte. La validation refuse les champs inconnus ou absents, les caractères de contrôle et les paramètres de plus de 120 caractères. Le mode test accepte uniquement le modèle `test`.
@@ -89,7 +92,7 @@ Le jeton se transmet exclusivement à l’URL interne Supabase configurée côt�
 Les tests simulent `fetch` et peuvent tourner sans permission réseau, configuration Supabase ni clé Brevo.
 
 ```powershell
-deno check supabase/functions/send-email/index.ts supabase/functions/tests/mailer_test.ts supabase/functions/tests/send_email_test.ts
+deno check supabase/functions/send-email/index.ts supabase/functions/reservation-emails/index.ts supabase/functions/tests/mailer_test.ts supabase/functions/tests/send_email_test.ts
 deno test supabase/functions/tests
 npm run build
 npm run lint
@@ -194,3 +197,40 @@ La [migration COM06](../supabase/migrations/20261208213000_com06_mailer_guard.sq
 Le schéma privé conserve l’UUID, les horodatages, l’état et l’identifiant Brevo lorsqu’il est disponible. L’adresse, l’objet et le corps restent hors du registre. La RPC `com06_archive_mail_outcomes()` efface la date de clôture et l’identifiant Brevo des envois terminés depuis 90 jours révolus, par lots de 1 000 maximum. Elle conserve l’UUID, l’heure d’admission et l’état `archived`, ce qui bloque toujours les rejeux. Les réservations restées ouvertes sont préservées pour diagnostic. Aucun nettoyage automatique n’est planifié. Un opérateur autorisé peut appeler la RPC depuis le backend avec le rôle serveur, jusqu’à obtenir zéro.
 
 Les trois RPC sont réservées au rôle `service_role` et exécutées par leur propriétaire de confiance avec un `search_path` vide. La clé serveur reste dans le runtime Edge. Les tables privées utilisent la RLS sans accès direct accordé à `anon`, `authenticated` ou `service_role`. Si le processus s’interrompt après la réservation, le système peut laisser un message non envoyé. L’UUID reste consommé pour éviter un doublon. [Fonctions PostgreSQL et privilèges](https://www.postgresql.org/docs/17/sql-createfunction.html)
+
+## E-mails de réservation (COM01, COM02)
+
+La fonction `reservation-emails` prépare les messages métier et les transmet à `send-email`. Elle ne contacte jamais Brevo directement. Le frontend ne connaît aucun jeton : il appelle la fonction avec la session de la famille.
+
+| Appel | Authentification | Effet |
+|---|---|---|
+| `POST {reservationId, kind: "confirmed"}` | JWT de la famille | Lit la réservation via `get_my_reservation` avec ce JWT, ce qui contrôle la propriété. Exige le statut `pending` ou `confirmed`. Envoie `reservation-confirmed` avec la clé `reservation-confirmed:<id>:<retrait en secondes>`. Une modification des dates produit donc une nouvelle confirmation. |
+| `POST {reservationId, kind: "cancelled"}` | JWT de la famille | Exige le statut `cancelled`. Envoie `reservation-cancelled` avec la clé `reservation-cancelled:<id>`. |
+| `POST {extensionId, kind: "extension"}` | JWT d’un administrateur | Lit `extension_decision_mail`, qui refuse tout non-admin et renvoie l’adresse de la famille. N’envoie que pour une demande acceptée (`extension-approved`, nouveau retour) ou refusée (`extension-rejected`). Clé : `extension-<issue>:<id>`. |
+| `POST` sans corps, en-tête `x-mailer-token` | Jeton serveur du mailer | Lit `reservation_reminders_due()` avec la clé serveur. Envoie `pickup-reminder` pour les retraits confirmés et `return-reminder` pour les locations en cours dont l’échéance tombe dans les 24 heures. La clé `<type>-reminder:<id>:<échéance>` empêche un second rappel pour la même échéance. Réponse `200`, ou `207` si au moins un envoi a échoué. |
+
+Un doublon renvoyé par le registre compte comme un succès. Le destinataire est l’adresse du compte Supabase de la famille, jamais une valeur fournie par le navigateur. La RPC `reservation_reminders_due()` est réservée à `service_role`.
+
+La passerelle a `verify_jwt = false` sur cette fonction, car le planificateur s’authentifie par le jeton du mailer. Le contrôle du JWT de la famille est fait par Supabase Auth (`/auth/v1/user`) et par la RLS de `get_my_reservation`.
+
+En mode `test`, le mailer refuse tout modèle autre que `test`. Les appels du frontend échouent donc sans envoi et sans bloquer la réservation. Aucun e-mail métier ne part avant le passage du mailer en mode `production`.
+
+### Planification des rappels
+
+La migration `20261217170000_reservation_reminders_schedule.sql` crée la tâche `pg_cron` `babygo-reservation-reminders`, exécutée à la minute 5 de chaque heure. Elle appelle `private.call_reservation_reminders()`, qui lit deux secrets Vault et envoie un `POST` avec `pg_net`. Sans ces secrets, la tâche ne fait rien.
+
+Activation, par un responsable, après le déploiement de la fonction :
+
+```sql
+select vault.create_secret('https://<projet>.supabase.co/functions/v1/reservation-emails', 'reservation_emails_url');
+select vault.create_secret('<même valeur que MAILER_CALLER_TOKEN>', 'mailer_caller_token');
+```
+
+Pour suspendre la tâche : `select cron.unschedule('babygo-reservation-reminders');`. Les réponses HTTP sont visibles dans `net._http_response`.
+
+### À valider avant l’activation
+
+- Appliquer les migrations `20261217150000` à `20261217170000` et déployer la fonction.
+- Confirmer la fenêtre de 24 heures, la fréquence horaire et le contenu des messages.
+
+Les tests `supabase/functions/tests/reservation_emails_test.ts`, `tests/reservation-reminders.sql` et `tests/extension-mail-schedule.sql` couvrent ces cas sans réseau ni envoi réel.

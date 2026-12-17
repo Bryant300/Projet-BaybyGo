@@ -6,7 +6,7 @@ import { eventId, recipient, values } from './fixtures.ts'
 const config = readBrevoConfig((name) => values[name])!
 const request: MailRequest = { eventId, recipient, template: 'test', params: {} }
 
-Deno.test('les cinq modèles ont un objet, une version HTML et une version texte', () => {
+Deno.test('les huit modèles ont un objet, une version HTML et une version texte', () => {
   const examples: MailTemplate[] = [
     { template: 'test', params: {} },
     {
@@ -15,6 +15,9 @@ Deno.test('les cinq modèles ont un objet, une version HTML et une version texte
     },
     { template: 'reservation-cancelled', params: { reference: 'BG-1' } },
     { template: 'return-reminder', params: { reference: 'BG-1', returnLabel: 'Retour fourni' } },
+    { template: 'pickup-reminder', params: { reference: 'BG-1', pickupLabel: 'Retrait fourni' } },
+    { template: 'extension-approved', params: { reference: 'BG-1', returnLabel: 'Retour fourni' } },
+    { template: 'extension-rejected', params: { reference: 'BG-1' } },
     { template: 'payment-confirmed', params: { reference: 'P-1', amountLabel: '20,00 €' } },
   ]
 

@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import illustration from '../../../assets/icons/accueil-mobile-bebe.svg'
+import illustration from '../../../assets/icons/accueil-jouet-avis.svg'
 import previous from '../../../assets/icons/accueil-precedent.svg'
 import next from '../../../assets/icons/accueil-suivant.svg'
 import { useReviewRequest } from '../hooks/useReviewRequest'

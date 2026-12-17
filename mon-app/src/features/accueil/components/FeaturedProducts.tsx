@@ -1,38 +1,60 @@
 import { Link } from 'react-router-dom'
 import { publicPaths } from '../../../components/layout/publicNavigation'
-import type { FeaturedProduct } from '../data/featuredProducts'
+import { useCatalogue, useCatalogueStock } from '../../catalogue/useCatalogue'
+import ProductCard from '../../catalogue/components/ProductCard'
+import { selectFeaturedProducts } from '../data/featuredProducts'
 
-const price = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR' })
+export default function FeaturedProducts({ start, end }: { start: string; end: string }) {
+  const { catalogue, retry } = useCatalogue()
+  const { period, stock, checkingAvailability, retryStock } = useCatalogueStock(start, end)
+  const categories = catalogue.status === 'loaded' ? catalogue.categories : []
+  const products = selectFeaturedProducts(categories)
+  const categoryNames = new Map(categories.map(({ id, name }) => [id, name]))
+  const search = period.status === 'valid' ? new URLSearchParams({ retrait: start, retour: end }).toString() : ''
 
-export default function FeaturedProducts({ products }: { products: readonly FeaturedProduct[] }) {
   return (
     <section className="home-products" aria-labelledby="home-products-title">
       <div className="home-container">
         <div className="home-section-intro">
-          <p className="home-eyebrow">Sélection provisoire</p>
+          <p className="home-eyebrow">Sélection phare</p>
           <h2 id="home-products-title">Le matériel à découvrir</h2>
-          <p>Une sélection d’équipements issus du catalogue Baby GO.</p>
+          {products.length > 0 && !search && (
+            <p><a href="#dates-location">Choisissez vos dates</a> pour vérifier la disponibilité.</p>
+          )}
+          {checkingAvailability && <p role="status">Vérification des disponibilités…</p>}
+          {stock === null && (
+            <div className="catalogue-status">
+              <p role="alert">Impossible de vérifier les disponibilités pour cette période.</p>
+              <button type="button" onClick={retryStock}>Réessayer</button>
+            </div>
+          )}
         </div>
-        <ul className="home-products__grid" role="list">
-          {products.map((product) => (
-            <li key={product.id}>
-              <article className="home-card home-product">
-                <div className="home-product__visual">
-                  {product.image && <img src={product.image.src} alt={product.image.alt} loading="lazy" />}
-                </div>
-                <p className="home-product__category">{product.category}</p>
-                <h3>{product.name}</h3>
-                <p>{product.description}</p>
-                <div className="home-product__bottom">
-                  <p><strong>{price.format(product.pricePerDay)}</strong> / jour</p>
-                  <Link className="home-button" to={publicPaths.catalogue} aria-label={`Catalogue · ${product.name}`}>
-                    Catalogue
-                  </Link>
-                </div>
-              </article>
-            </li>
-          ))}
-        </ul>
+        {catalogue.status === 'loading' && <p role="status">Chargement de la sélection…</p>}
+        {catalogue.status === 'unconfigured' && <p>Le catalogue est indisponible pour le moment.</p>}
+        {catalogue.status === 'error' && (
+          <div className="catalogue-status">
+            <p role="alert">Impossible de charger la sélection pour le moment.</p>
+            <button type="button" onClick={retry}>Réessayer</button>
+          </div>
+        )}
+        {catalogue.status === 'loaded' && (products.length ? (
+          <>
+            <ul className="home-products__grid" role="list">
+              {products.map((product) => (
+                <li key={product.id}>
+                  <ProductCard
+                    product={product}
+                    categoryName={categoryNames.get(product.categoryId)}
+                    catalogueSearch={search}
+                    availableStock={stock ? stock.get(product.id) ?? 0 : undefined}
+                  />
+                </li>
+              ))}
+            </ul>
+            <p className="catalogue-visual-notice">Visuels illustratifs, non contractuels.</p>
+          </>
+        ) : <p>Aucun équipement dans la sélection pour le moment.</p>)}
+        <Link className="home-button" to={{ pathname: publicPaths.catalogue, search }}>Voir tout le catalogue</Link>
       </div>
     </section>
   )

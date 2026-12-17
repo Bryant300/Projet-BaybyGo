@@ -19,7 +19,6 @@ const libellesStatut: Record<string, string> = {
 const euros = new Intl.NumberFormat("fr-BE", {
   style: "currency",
   currency: "EUR",
-  maximumFractionDigits: 0,
 });
 
 const nomClient = (r: Reservation) =>
@@ -257,7 +256,9 @@ export default function TableauDeBord() {
                 {recentes.map((r) => (
                   <tr key={r.id}>
                     <td data-label="Référence">
-                      <b>{r.reference}</b>
+                      <Link to={`/admin/reservations?ref=${encodeURIComponent(r.reference)}`}>
+                        {r.reference}
+                      </Link>
                     </td>
                     <td data-label="Client">{nomClient(r)}</td>
                     <td data-label="Matériel">{materiel(r)}</td>

@@ -23,15 +23,23 @@ interface ProductRow {
   description: string | null
   min_age_months: number | null
   max_age_months: number | null
+  price_per_day: number | string | null
   product_images: ImageRow[]
 }
 
-type DetailRow = Omit<ProductDetails, 'category' | 'images'> & {
+type DetailRow = Omit<ProductDetails, 'category' | 'images' | 'price_per_day'> & {
+  price_per_day: number | string | null
   categories: { name: string }
   product_images: ImageRow[]
 }
 
 const pageSize = 100
+
+function readPrice(value: ProductRow['price_per_day']) {
+  if (value == null || String(value).trim() === '') return null
+  const amount = Number(value)
+  return Number.isFinite(amount) && amount >= 0 ? amount : null
+}
 
 function mapImages(photos: ImageRow[], productName: string): CatalogueImage[] {
   return photos.flatMap((photo) => {
@@ -74,7 +82,7 @@ export async function fetchCatalogue(signal: AbortSignal): Promise<CatalogueCate
     readPages<ProductRow>((offset, end) => client
       .from('products')
       .select(
-        'id,category_id,name,slug,brand,short_description,description,min_age_months,max_age_months,' +
+        'id,category_id,name,slug,brand,short_description,description,min_age_months,max_age_months,price_per_day,' +
         'categories!inner(),product_images(image_url,alt_text)',
         { count: 'exact' },
       )
@@ -106,6 +114,7 @@ export async function fetchCatalogue(signal: AbortSignal): Promise<CatalogueCate
       description: row.description,
       minAgeMonths: row.min_age_months,
       maxAgeMonths: row.max_age_months,
+      pricePerDay: readPrice(row.price_per_day),
       image: mapImages(row.product_images, row.name)[0] ?? null,
     }
     groups.get(row.category_id)?.products.push(product)
@@ -122,7 +131,7 @@ export async function fetchProductDetails(slug: string, signal: AbortSignal): Pr
   const { data, error } = await client
     .from('products')
     .select(
-      'id,category_id,slug,name,brand,short_description,description,dimensions,min_age_months,max_age_months,' +
+      'id,category_id,slug,name,brand,short_description,description,dimensions,min_age_months,max_age_months,price_per_day,' +
       'min_weight_kg,max_weight_kg,safety_standards,manual_url,accessories,specifications,' +
       'categories!inner(name),product_images(image_url,alt_text)',
     )
@@ -142,6 +151,7 @@ export async function fetchProductDetails(slug: string, signal: AbortSignal): Pr
   const { categories, product_images, ...product } = data
   return {
     ...product,
+    price_per_day: readPrice(product.price_per_day),
     category: categories,
     images: mapImages(product_images, product.name),
   }
@@ -169,9 +179,4 @@ export async function fetchProductAvailability(startAt: string, endAt: string, s
   })
 
   return new Map(rows.map((row) => [row.product_id, Number(row.available_stock)]))
-}
-
-export async function fetchAvailableProductIds(startAt: string, endAt: string, signal: AbortSignal) {
-  const stock = await fetchProductAvailability(startAt, endAt, signal)
-  return new Set([...stock].filter(([, units]) => units > 0).map(([id]) => id))
 }

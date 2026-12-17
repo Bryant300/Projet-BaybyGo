@@ -16,8 +16,8 @@ import { getMyName, getMyReservations, groupArticles, statusLabels, type ClientR
 import './MesReservationsPage.css'
 
 // Dates en français de Belgique : « 5 déc. 2026 » et « 5 décembre ».
-const shortDate = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', year: 'numeric' })
-const longDate = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'long' })
+const shortDate = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', day: 'numeric', month: 'short', year: 'numeric' })
+const longDate = new Intl.DateTimeFormat('fr-BE', { timeZone: 'Europe/Brussels', day: 'numeric', month: 'long' })
 
 
 /**

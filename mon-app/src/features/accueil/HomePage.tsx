@@ -1,31 +1,20 @@
-import { Link } from 'react-router-dom'
-import { publicPaths } from '../../components/layout/publicNavigation'
+import { useState } from 'react'
 import HeroSection from './components/HeroSection'
 import LocationSteps from './components/LocationSteps'
 import FeaturedProducts from './components/FeaturedProducts'
 import Testimonials from './components/Testimonials'
 import HomeFaq from './components/HomeFaq'
-import { featuredProducts } from './data/featuredProducts'
 import './HomePage.css'
 
 export default function HomePage() {
+  const [start, setStart] = useState('')
+  const [end, setEnd] = useState('')
+
   return (
     <div className="home-page">
-      <HeroSection />
-      <section className="home-promotion" aria-labelledby="home-promotion-title">
-        <div className="home-promotion__banner">
-          <div>
-            <p className="home-promotion__label">Offre spéciale · aperçu de la maquette</p>
-            <h2 id="home-promotion-title">
-              Black Friday : -20 % sur toutes vos réservations avec le code <span>BABYGO20</span>
-            </h2>
-            <p>Offre valable sur les réservations de 3 jours et plus. À retirer en agence à Ixelles.</p>
-          </div>
-          <Link className="home-button home-button--light" to={publicPaths.catalogue}>Voir le catalogue</Link>
-        </div>
-      </section>
+      <HeroSection start={start} end={end} onStart={setStart} onEnd={setEnd} />
       <LocationSteps />
-      <FeaturedProducts products={featuredProducts} />
+      <FeaturedProducts start={start} end={end} />
       <Testimonials />
       <HomeFaq />
     </div>

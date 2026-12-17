@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '../../lib/supabase'
 import ProductCharacteristics from './components/ProductCharacteristics'
 import ProductGallery from './components/ProductGallery'
 import { fetchProductDetails } from './services/catalogueService'
+import { formatDailyPrice } from './dailyPrice'
 import type { ProductDetails } from './types/catalogue.types'
 import './ProductDetailPage.css'
 
@@ -64,7 +65,9 @@ function ProductDetail({ slug, renderPricing, renderAvailability }: ProductDetai
               <h1>{state.product.name}</h1>
               {state.product.brand && <p className="product-detail__brand">{state.product.brand}</p>}
               <p>{state.product.description?.trim() || state.product.short_description?.trim() || 'Description non renseignée.'}</p>
-              {renderPricing?.(state.product)}
+              {renderPricing ? renderPricing(state.product) : (
+                <strong className="product-detail__price">{formatDailyPrice(state.product.price_per_day)}</strong>
+              )}
               {renderAvailability?.(state.product)}
             </header>
             <ProductGallery images={state.product.images} />
