@@ -1,5 +1,4 @@
 import "./PickupInstructions.css";
-import Footer from "../../../components/layout/Footer";
 type PickupInstructionsProps = {
   adresse: string;
   horaires: string;

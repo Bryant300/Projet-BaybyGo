@@ -10,6 +10,9 @@ import AuthProvider from "./features/auth/AuthProvider";
 import MesReservationsPage from "./features/client/MesReservationsPage";
 import ReservationDetailPage from "./features/client/ReservationDetailPage";
 import InformationsPage from "./features/client/InformationsPage";
+import NewsletterForm from "./features/newsletter/NewsletterForm";
+import NewsletterUnsubscribePage from "./features/newsletter/NewsletterUnsubscribePage";
+import { NEWSLETTER_UNSUBSCRIBE_PATH } from "./features/newsletter/services/newsletterService";
 import ProductAvailability from "./features/reservations/components/ProductAvailability";
 import "./App.css";
 import GestionStock from "./features/stock/components/GestionStock";
@@ -44,6 +47,7 @@ function App() {
             <PublicLayout
               search={<CatalogueSearch header />}
               account={<AuthModal />}
+              newsletter={<NewsletterForm />}
             />
           }
         >
@@ -59,6 +63,7 @@ function App() {
             element={<ReservationDetailPage />}
           />
            <Route path={`${publicPaths.compte}/informations`}element={<InformationsPage />}/>
+            <Route path={NEWSLETTER_UNSUBSCRIBE_PATH} element={<NewsletterUnsubscribePage />} />
           <Route
             path={`${publicPaths.catalogue}/:slug`}
             element={

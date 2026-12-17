@@ -1,0 +1,209 @@
+/* COM04 — Newsletter : formulaire du pied de page, page de désinscription, interrupteur du compte.
+   Couleurs reprises du layout public (PublicLayout.css). */
+
+/* --- Formulaire du pied de page (même look que l'aperçu prévu dans Footer) --- */
+.newsletter-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.newsletter-form__field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px;
+  border-radius: 9999px;
+  background: var(--public-white);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  font: 14px/20px 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.newsletter-form__field:focus-within {
+  outline: 2px solid var(--public-green);
+  outline-offset: 2px;
+}
+
+.newsletter-form__field input {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 13px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--public-contact-text);
+  font: inherit;
+  outline: none;
+}
+
+.newsletter-form__field input::placeholder {
+  color: #717975;
+  opacity: 1;
+}
+
+.newsletter-form__field button {
+  padding: 10px 28px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--public-green);
+  color: #f6f3ec;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.newsletter-form__field button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* Le pied de page donne déjà des marges à ses <p> : on les annule ici. */
+.public-footer__newsletter .newsletter-form__note,
+.public-footer__newsletter .newsletter-form__message {
+  max-width: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.newsletter-form__message:empty {
+  display: none;
+}
+
+.newsletter-form__message--success {
+  color: var(--public-green);
+  font-weight: 700;
+}
+
+.newsletter-form__message--error {
+  color: #9b241d;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .newsletter-form__field button {
+    padding-inline: 16px;
+  }
+}
+
+/* --- Page « Se désinscrire » --- */
+.newsletter-page {
+  display: grid;
+  place-items: center;
+  padding: 64px 20px 96px;
+}
+
+.newsletter-page__card {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  width: min(100%, 560px);
+  padding: 32px;
+  border: 1px solid var(--public-border);
+  border-radius: 16px;
+  background: var(--public-white);
+  color: var(--public-text);
+  box-sizing: border-box;
+}
+
+.newsletter-page__card :is(h1, p) {
+  margin: 0;
+}
+
+.newsletter-page__card h1 {
+  color: var(--public-green);
+  font-size: clamp(24px, 4vw, 30px);
+  font-weight: 700;
+}
+
+.newsletter-page__button {
+  min-height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--public-green);
+  color: var(--public-white);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.newsletter-page__button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.newsletter-page__message {
+  padding: 12px 14px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+.newsletter-page__message--success {
+  background: #e8f0e3;
+  color: var(--public-green);
+}
+
+.newsletter-page__message--error {
+  background: #fdecea;
+  color: #b0322a;
+}
+
+.newsletter-page__back {
+  color: var(--public-green);
+  font-weight: 700;
+}
+
+/* --- Interrupteur de l'espace famille --- */
+.newsletter-switch {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--public-contact-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.newsletter-switch:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.newsletter-switch:focus-visible {
+  outline: 2px solid var(--public-green);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+
+.newsletter-switch__track {
+  display: flex;
+  align-items: center;
+  width: 52px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: #c9d3ce;
+  box-sizing: border-box;
+  transition: background-color 0.15s;
+}
+
+.newsletter-switch__thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--public-white);
+  transition: transform 0.15s;
+}
+
+.newsletter-switch[aria-checked='true'] .newsletter-switch__track {
+  background: var(--public-green);
+}
+
+.newsletter-switch[aria-checked='true'] .newsletter-switch__thumb {
+  transform: translateX(22px);
+}
