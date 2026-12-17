@@ -3,6 +3,8 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { readRentalPeriod } from "../../catalogue/rentalPeriod";
 import { fetchProductAvailability } from "../../catalogue/services/catalogueService";
 import AvailabilityStatus from "./AvailabilityStatus";
+import { useAuth } from "../../auth/useAuth";
+import ReservationForm from "./ReservationForm";
 import "./ProductAvailability.css";
 
 type ProductAvailabilityProps = {
@@ -33,8 +35,10 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
   const { state } = useLocation();
   const [params, setParams] = useSearchParams();
   const [erreurSaisie, setErreurSaisie] = useState("");
+  const [reservationFaite, setReservationFaite] = useState<string | null>(null);
+  const [actualisation, setActualisation] = useState(0);
   const [resultat, setResultat] = useState<Resultat>();
-
+  const { session } = useAuth();
   const { retrait, retour } = lirePeriode(state?.catalogueSearch, params);
   const periode = readRentalPeriod(retrait, retour);
   function appliquerPeriode(event: FormEvent<HTMLFormElement>) {
@@ -85,8 +89,7 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
       },
     );
     return () => requete.abort();
-  }, [productId, startAt, endAt, cle]);
-
+  }, [productId, startAt, endAt, cle, actualisation]);
   // On n'affiche un résultat que s'il correspond au produit et aux dates actuels.
   const resultatCourant = cle && resultat?.cle === cle ? resultat : undefined;
 
@@ -131,6 +134,27 @@ function ProductAvailability({ productId }: ProductAvailabilityProps) {
         chargement={cle !== null && !resultatCourant}
         erreur={erreurPeriode || (resultatCourant?.erreur ?? "")}
       />
+      {startAt &&
+        endAt &&
+        ((resultatCourant?.quantite ?? 0) > 0 || reservationFaite === cle) &&
+        (session ? (
+          <ReservationForm
+            key={cle}
+            productId={productId}
+            startAt={startAt}
+            endAt={endAt}
+            maxQuantity={resultatCourant?.quantite ?? 0}
+            onBooked={() => {
+              setReservationFaite(cle);
+              setActualisation((n) => n + 1);
+            }}
+          />
+        ) : (
+          <p>
+            Connectez-vous avec le bouton « Mon compte » pour réserver ces
+            dates.
+          </p>
+        ))}
     </div>
   );
 }
