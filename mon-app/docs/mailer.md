@@ -1,5 +1,23 @@
 # Mailer transactionnel Baby GO · COM06
 
+## Formulaire public de contact
+
+La page `/contact` appelle la fonction publique `contact`. Le serveur fixe le destinataire avec
+`CONTACT_RECIPIENT` (adresse de réception validée par l’équipe). Configurer cette variable dans
+Supabase uniquement. Aucun secret serveur ne doit être ajouté aux variables Vite.
+
+Depuis `mon-app`, sur le projet Supabase prévu, déployer dans cet ordre :
+
+1. `supabase functions deploy send-email` pour activer le modèle `contact`.
+2. `supabase functions deploy contact` pour accepter les demandes publiques.
+
+Le registre COM06 et le mailer Brevo doivent être opérationnels en mode production.
+Le mode test du mailer refuse les messages métier. Ne pas changer le mode d’un projet
+partagé sans coordination. Vérifier la réception avec une boîte de test autorisée.
+Le statut 202 confirme uniquement l’acceptation par Brevo. Les messages identiques
+sont dédupliqués par heure UTC. Le quota global est partagé avec les réservations :
+prévoir une protection antispam dédiée avant une ouverture au grand public.
+
 ## Architecture
 
 `send-email` valide le jeton et le message serveur-à-serveur. `_shared/mailEventId.ts` dérive l’identifiant de production et `_shared/mailRegistry.ts` réserve l’envoi dans PostgreSQL avant tout appel à Brevo. `_shared/emailTemplates.ts` prépare les versions HTML et texte et `_shared/mailer.ts` les envoie. Les fonctions métier déterminent l’adresse et les données de l’événement avec leurs propres contrôles métier.

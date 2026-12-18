@@ -11,6 +11,7 @@ import rocket from '../../assets/images/fusee.svg'
 import toy from '../../assets/images/jouet.svg'
 import dinosaur from '../../assets/images/dinosaure.svg'
 import { publicPaths } from './publicNavigation'
+import { shopContact } from './shopContact'
 
 interface FooterProps {
   newsletter?: ReactNode
@@ -29,10 +30,10 @@ export default function Footer({ newsletter }: FooterProps) {
           </p>
           <address id="contact" tabIndex={-1}>
             <ul>
-              <li><img src={shopIcon} alt="" /><span>Boutique &amp; Atelier : Rue du Page 42, 1050 Ixelles, Bruxelles</span></li>
-              <li><img src={hoursIcon} alt="" /><span>Ouvert du mardi au samedi : 10h00 – 18h30</span></li>
-              <li><img src={phoneIcon} alt="" /><a href="tel:+3225348819">+32 (0)2 534 88 19</a></li>
-              <li><img src={emailIcon} alt="" /><a href="mailto:bonjour@petitdragon.be">bonjour@petitdragon.be</a></li>
+              <li><img src={shopIcon} alt="" /><span>Boutique &amp; Atelier : {shopContact.address}</span></li>
+              <li><img src={hoursIcon} alt="" /><span>{shopContact.hours}</span></li>
+              <li><img src={phoneIcon} alt="" /><a href={shopContact.tel}>{shopContact.phone}</a></li>
+              <li><img src={emailIcon} alt="" /><a href={`mailto:${shopContact.email}`}>{shopContact.email}</a></li>
             </ul>
           </address>
         </div>
@@ -42,7 +43,7 @@ export default function Footer({ newsletter }: FooterProps) {
             <li><NavLink to={publicPaths.faq}>FAQ</NavLink></li>
             <li><NavLink to={publicPaths.fonctionnement}>Comment ça marche</NavLink></li>
             <li><NavLink to={publicPaths.securite}>Confiance et Sécurité</NavLink></li>
-            <li><a href="#contact">Nous contacter</a></li>
+            <li><NavLink to={publicPaths.contact}>Nous contacter</NavLink></li>
           </ul>
         </nav>
         <section className="public-footer__newsletter" aria-labelledby="public-newsletter-title">

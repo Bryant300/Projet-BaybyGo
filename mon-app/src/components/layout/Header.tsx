@@ -27,7 +27,7 @@ function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
           <li><NavLink to={publicPaths.faq} onClick={onNavigate}>FAQ</NavLink></li>
         </>
       )}
-      <li><a href="#contact" onClick={onNavigate}>Contacter</a></li>
+      <li><NavLink to={publicPaths.contact} onClick={onNavigate}>Contacter</NavLink></li>
     </ul>
   )
 }

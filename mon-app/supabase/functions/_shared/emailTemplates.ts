@@ -1,5 +1,6 @@
 const fields = {
   test: [],
+  contact: ['name', 'email', 'subject', 'message'],
   'reservation-confirmed': ['reference', 'pickupLabel', 'returnLabel'],
   'reservation-cancelled': ['reference'],
   'return-reminder': ['reference', 'returnLabel'],
@@ -34,9 +35,11 @@ export function parseTemplate(template: unknown, params: unknown): MailTemplate 
   const values: Record<string, string> = {}
   for (const field of expected) {
     const value = params[field]
+    const multiline = template === 'contact' && field === 'message'
+    const limit = template !== 'contact' ? 120 : multiline ? 1000 : field === 'email' ? 254 : 100
     if (
       !Object.hasOwn(params, field) || typeof value !== 'string' ||
-      value.length > 120 || !value.trim() || /[\p{Cc}]/u.test(value)
+      value.length > limit || !value.trim() || /[\p{Cc}]/u.test(multiline ? value.replace(/[\r\n\t]/g, '') : value)
     ) return null
     values[field] = value.trim()
   }
@@ -50,6 +53,11 @@ function escapeHtml(text: string) {
 
 function content({ template, params }: MailTemplate): { subject: string; paragraphs: string[] } {
   switch (template) {
+    case 'contact':
+      return {
+        subject: 'Nouveau message du formulaire Baby GO',
+        paragraphs: [`De : ${params.name} (${params.email})`, `Sujet : ${params.subject}`, params.message],
+      }
     case 'test':
       return {
         subject: 'Test du mailer Baby GO',
@@ -111,7 +119,7 @@ function content({ template, params }: MailTemplate): { subject: string; paragra
 export function renderEmail(template: MailTemplate): EmailContent {
   const { subject, paragraphs } = content(template)
   const body = paragraphs.map((paragraph) =>
-    `<p style="margin:0 0 16px;line-height:1.55;">${escapeHtml(paragraph)}</p>`
+    `<p style="margin:0 0 16px;line-height:1.55;">${escapeHtml(paragraph).replace(/\r?\n/g, '<br>')}</p>`
   ).join('')
 
   return {

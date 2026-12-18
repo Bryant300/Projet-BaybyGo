@@ -1,3 +1,4 @@
+import { readJson } from '../_shared/readJson.ts'
 import { timingSafeEqual } from 'node:crypto'
 import { isRecord, parseTemplate } from '../_shared/emailTemplates.ts'
 import { deriveMailEventId, isMailEventKey } from '../_shared/mailEventId.ts'
@@ -32,32 +33,6 @@ function reply(status: number, body: Record<string, unknown>, headers?: HeadersI
 
 function failure(status: number, code: string, headers?: HeadersInit) {
   return reply(status, { ok: false, code }, headers)
-}
-
-async function readJson(request: Request) {
-  const reader = request.body?.getReader()
-  if (!reader) return { status: 400 } as const
-
-  const decoder = new TextDecoder('utf-8', { fatal: true })
-  let bytes = 0
-  let text = ''
-
-  try {
-    while (true) {
-      const { value, done } = await reader.read()
-      if (done) break
-      bytes += value.byteLength
-      if (bytes > maxBodyBytes) return { status: 413 } as const
-      text += decoder.decode(value, { stream: true })
-    }
-
-    return { status: 200, value: JSON.parse(text + decoder.decode()) as unknown } as const
-  } catch {
-    return { status: 400 } as const
-  } finally {
-    void reader.cancel().catch(() => undefined)
-    reader.releaseLock()
-  }
 }
 
 function parseRequest(input: unknown): MailRequest | null {
@@ -110,7 +85,7 @@ export function createSendEmailHandler(
     }
     if (Number(request.headers.get('content-length')) > maxBodyBytes) return failure(413, 'body_too_large')
 
-    const input = await readJson(request)
+    const input = await readJson(request, maxBodyBytes)
     if (input.status !== 200) return failure(input.status, input.status === 413 ? 'body_too_large' : 'invalid_request')
 
     const message = parseRequest(input.value)

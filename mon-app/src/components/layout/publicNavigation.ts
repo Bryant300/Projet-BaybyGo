@@ -5,5 +5,6 @@ export const publicPaths = {
   compte: '/compte',
   panier: '/panier',
   faq: '/faq',
+  contact: '/contact',
   fonctionnement: '/comment-ca-marche',
 } as const

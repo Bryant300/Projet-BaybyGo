@@ -7,6 +7,9 @@ major_version = 17
 enabled = true
 sql_paths = ["./seed.sql"]
 
+[functions.contact]
+verify_jwt = false
+
 [functions.send-email]
 verify_jwt = false
 

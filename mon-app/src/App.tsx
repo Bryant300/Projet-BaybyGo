@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Navigate, Outlet, Route, Routes } from 'react-rout
 import { useAuth } from './features/auth/useAuth';
 import FaqPage from './features/informations/pages/FaqPage';
 import HygienePage from './features/informations/pages/HygienePage';
+import ContactPage from './features/informations/pages/ContactPage';
 import RentalGuidePage from './features/informations/pages/RentalGuidePage';
 import PublicLayout from "./components/layout/PublicLayout";
 import { publicPaths } from "./components/layout/publicNavigation";
@@ -96,6 +97,7 @@ function App() {
             }
           />
           <Route path={publicPaths.faq} element={<FaqPage />} />
+          <Route path={publicPaths.contact} element={<ContactPage />} />
           <Route path={publicPaths.securite} element={<HygienePage />} />
           <Route path={publicPaths.fonctionnement} element={<RentalGuidePage />} />
           <Route path={publicPaths.panier} element={<Navigate to={publicPaths.compte} replace />} />
